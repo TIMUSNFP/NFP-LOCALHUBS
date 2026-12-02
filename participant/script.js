@@ -919,48 +919,7 @@ function syncMapView() {
 }
 
 // Fetch hubs from the backend API (replaces localStorage-based getRegistrations())
-// TEMPORARY DEMO (remove after review): ?demo=mumbai adds 38 fake Mumbai circles in this browser only.
-function demoMumbaiHubs() {
-    const spots = [['Andheri West',19.1363,72.8277],['Andheri East',19.1136,72.8697],['Bandra West',19.0596,72.8295],['Bandra Kurla Complex',19.0669,72.8685],
-        ['Borivali',19.2307,72.8567],['Kandivali',19.2037,72.8526],['Malad',19.1874,72.8484],['Goregaon',19.1663,72.8526],['Jogeshwari',19.1360,72.8490],
-        ['Powai',19.1176,72.9060],['Vikhroli',19.1100,72.9270],['Bhandup',19.1430,72.9370],['Mulund',19.1726,72.9566],['Ghatkopar',19.0860,72.9081],
-        ['Kurla',19.0726,72.8845],['Chembur',19.0522,72.9005],['Sion',19.0390,72.8619],['Matunga',19.0270,72.8570],['Dadar',19.0178,72.8478],
-        ['Mahim',19.0414,72.8400],['Worli',19.0176,72.8180],['Lower Parel',18.9930,72.8300],['Byculla',18.9760,72.8330],['Mumbai Central',18.9690,72.8205],
-        ['Marine Lines',18.9440,72.8230],['Churchgate',18.9322,72.8264],['Fort',18.9340,72.8370],['Colaba',18.9067,72.8147],['Juhu',19.1075,72.8263],
-        ['Vile Parle',19.1000,72.8440],['Santacruz',19.0810,72.8410],['Versova',19.1310,72.8130],['Dahisar',19.2500,72.8590],['Thane West',19.2183,72.9781],
-        ['Vashi',19.0771,72.9986],['Nerul',19.0330,73.0190],['Airoli',19.1590,72.9990],['Belapur',19.0237,73.0390]];
-    return spots.map(([area, lat, lng], i) => ({
-        id: 'demo-' + i, status: 'Approved', city: 'Mumbai', area, address: area, pincode: '400' + String(i + 1).padStart(3, '0'),
-        fullName: 'Demo Circle ' + (i + 1), displayName: 'Demo Circle ' + (i + 1), lat, lng,
-        capacity: '10 People', venueType: i % 3 ? 'Office' : 'Co-working space', membership: 'NFP ProMember', participantCount: i % 11, hostedBefore: 'No',
-    }));
-}
-
-// TEMPORARY DEMO: ?demo=all, circles in ~40 cities across India (close pairs included).
-function demoAllHubs() {
-    const cities = [['Delhi',28.61,77.21,22],['Gurugram',28.46,77.03,9],['Noida',28.57,77.32,7],['Ghaziabad',28.67,77.45,3],['Chandigarh',30.73,76.78,6],
-        ['Ludhiana',30.90,75.86,3],['Amritsar',31.63,74.87,2],['Dehradun',30.32,78.03,2],['Jaipur',26.91,75.79,8],['Udaipur',24.58,73.68,2],
-        ['Lucknow',26.85,80.95,5],['Kanpur',26.45,80.33,2],['Varanasi',25.32,82.97,2],['Patna',25.59,85.14,4],['Ranchi',23.34,85.31,2],
-        ['Kolkata',22.57,88.36,12],['Guwahati',26.14,91.74,3],['Bhubaneswar',20.30,85.82,4],['Raipur',21.25,81.63,2],['Bhopal',23.26,77.41,4],
-        ['Indore',22.72,75.86,8],['Nagpur',21.15,79.09,5],['Ahmedabad',23.02,72.57,10],['Surat',21.17,72.83,6],['Vadodara',22.31,73.18,4],
-        ['Thane',19.22,72.98,6],['Navi Mumbai',19.03,73.03,7],['Pune',18.52,73.86,15],['Nashik',20.00,73.79,3],['Hyderabad',17.39,78.49,14],
-        ['Visakhapatnam',17.69,83.22,4],['Vijayawada',16.51,80.65,3],['Bengaluru',12.97,77.59,20],['Mysuru',12.30,76.64,2],['Chennai',13.08,80.27,13],
-        ['Coimbatore',11.02,76.96,4],['Madurai',9.93,78.12,2],['Kochi',9.93,76.27,6],['Thiruvananthapuram',8.52,76.94,3],['Panaji',15.50,73.83,3],['Mangaluru',12.91,74.86,2]];
-    const out = demoMumbaiHubs();
-    cities.forEach(([city, lat, lng, n]) => {
-        for (let i = 0; i < n; i++) out.push({
-            id: `demo-${city}-${i}`, status: 'Approved', city, area: city + ' ' + (i + 1), address: city + ' ' + (i + 1), pincode: '',
-            fullName: `Demo Circle ${i + 1}`, displayName: `Demo Circle ${i + 1}`,
-            lat: lat + ((i * 37) % 11 - 5) / 400, lng: lng + ((i * 53) % 11 - 5) / 400,
-            capacity: '10 People', venueType: 'Office', membership: 'NFP ProMember', participantCount: i % 7, hostedBefore: 'No' });
-    });
-    return out;
-}
-
 async function fetchHubs() {
-    const demo = new URLSearchParams(location.search).get('demo');
-    if (demo === 'all') return demoAllHubs();
-    if (demo === 'mumbai') return demoMumbaiHubs();
     try {
         const res = await fetch(`${API_BASE}/api/hubs?status=Approved`);
         if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
