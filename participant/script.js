@@ -762,7 +762,25 @@ function syncMapView() {
 }
 
 // Fetch hubs from the backend API (replaces localStorage-based getRegistrations())
+// TEMPORARY DEMO (remove after review): ?demo=mumbai adds 38 fake Mumbai circles in this browser only.
+function demoMumbaiHubs() {
+    const spots = [['Andheri West',19.1363,72.8277],['Andheri East',19.1136,72.8697],['Bandra West',19.0596,72.8295],['Bandra Kurla Complex',19.0669,72.8685],
+        ['Borivali',19.2307,72.8567],['Kandivali',19.2037,72.8526],['Malad',19.1874,72.8484],['Goregaon',19.1663,72.8526],['Jogeshwari',19.1360,72.8490],
+        ['Powai',19.1176,72.9060],['Vikhroli',19.1100,72.9270],['Bhandup',19.1430,72.9370],['Mulund',19.1726,72.9566],['Ghatkopar',19.0860,72.9081],
+        ['Kurla',19.0726,72.8845],['Chembur',19.0522,72.9005],['Sion',19.0390,72.8619],['Matunga',19.0270,72.8570],['Dadar',19.0178,72.8478],
+        ['Mahim',19.0414,72.8400],['Worli',19.0176,72.8180],['Lower Parel',18.9930,72.8300],['Byculla',18.9760,72.8330],['Mumbai Central',18.9690,72.8205],
+        ['Marine Lines',18.9440,72.8230],['Churchgate',18.9322,72.8264],['Fort',18.9340,72.8370],['Colaba',18.9067,72.8147],['Juhu',19.1075,72.8263],
+        ['Vile Parle',19.1000,72.8440],['Santacruz',19.0810,72.8410],['Versova',19.1310,72.8130],['Dahisar',19.2500,72.8590],['Thane West',19.2183,72.9781],
+        ['Vashi',19.0771,72.9986],['Nerul',19.0330,73.0190],['Airoli',19.1590,72.9990],['Belapur',19.0237,73.0390]];
+    return spots.map(([area, lat, lng], i) => ({
+        id: 'demo-' + i, status: 'Approved', city: 'Mumbai', area, address: area, pincode: '400' + String(i + 1).padStart(3, '0'),
+        fullName: 'Demo Circle ' + (i + 1), displayName: 'Demo Circle ' + (i + 1), lat, lng,
+        capacity: '10 People', venueType: i % 3 ? 'Office' : 'Co-working space', membership: 'NFP ProMember', participantCount: i % 11, hostedBefore: 'No',
+    }));
+}
+
 async function fetchHubs() {
+    if (new URLSearchParams(location.search).get('demo') === 'mumbai') return demoMumbaiHubs();
     try {
         const res = await fetch(`${API_BASE}/api/hubs?status=Approved`);
         if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
