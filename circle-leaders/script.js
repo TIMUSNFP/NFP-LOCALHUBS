@@ -74,12 +74,13 @@ function initEditionCarousel() {
     const track = document.getElementById('editionTrack');
     if (!viewport || !track) return;
 
-    // An odd photo count leaves the second copy half a column off the two-row grid.
+    // An odd photo count would leave a blank slot (and the second copy half a column off the two-row grid).
     if (track.children.length % 2) {
-        const spacer = document.createElement('span');
-        spacer.className = 'lh-edition-spacer';
-        spacer.setAttribute('aria-hidden', 'true');
-        track.appendChild(spacer);
+        // Fill the empty slot with a photo from mid-set, so it isn't beside its original.
+        const filler = track.children[Math.floor(track.children.length / 2)].cloneNode(true);
+        filler.setAttribute('aria-hidden', 'true');
+        filler.alt = '';
+        track.appendChild(filler);
     }
     [...track.children].forEach(node => track.appendChild(node.cloneNode(true)));
 

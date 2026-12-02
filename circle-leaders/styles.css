@@ -76,7 +76,8 @@
     --radius-md:     12px;
     --radius-lg:     20px;
     --radius-xl:     28px;
-    --nav-height:    70px;
+    --banner-h:      34px;
+    --nav-height:    calc(70px + var(--banner-h));
     --sidebar-w:     260px;
     --transition:    0.25s ease;
 }
@@ -104,6 +105,27 @@ ul { list-style: none; }
 .page { display: none; min-height: 100vh; }
 .page.active { display: block; }
 
+
+/* === TOP ANNOUNCEMENT BANNER (lives inside the fixed navbar; --nav-height includes it) === */
+.top-banner {
+    height: var(--banner-h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--dark, #1a1a1a);
+    color: #fff;
+    font-size: var(--fs-sm);
+    letter-spacing: .01em;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.top-banner strong { font-weight: 800; }
+.top-banner-dates { color: #ffb48a; font-weight: 700; }
+@media (max-width: 480px) {
+    .top-banner { font-size: var(--fs-xs); gap: 6px; }
+}
+
 /* === NAVBAR === */
 .navbar {
     position: fixed;
@@ -122,7 +144,7 @@ ul { list-style: none; }
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 24px;
-    height: 100%;
+    height: calc(100% - var(--banner-h));
     display: flex;
     align-items: center;
     gap: 32px;
@@ -620,7 +642,7 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
 @media (max-width: 768px) {
 
     /* ── Root ── */
-    :root { --nav-height: 64px; }
+    :root { --nav-height: calc(64px + var(--banner-h)); }
 
     /* ── Navbar ── */
     .hamburger { display: flex; }
@@ -722,7 +744,7 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
 @media (max-width: 380px) {
 
     /* ── Root ── */
-    :root { --nav-height: 56px; }
+    :root { --nav-height: calc(56px + var(--banner-h)); }
 
     /* ── Navbar ── */
     .nav-logo { font-size: var(--fs-lg); }
