@@ -1022,6 +1022,12 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
 .hub-city-label.lbl-left   { right: calc(100% + 2px); top: 50%; transform: translateY(-50%); }
 .hub-city-label.lbl-bottom { top: calc(100% + 2px);   left: 50%; transform: translateX(-50%); }
 .hub-city-label.lbl-top    { bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); }
+.hub-city-label.lbl-bottomright { top: calc(100% - 4px);    left: calc(100% - 4px); }
+.hub-city-label.lbl-bottomleft  { top: calc(100% - 4px);    right: calc(100% - 4px); }
+.hub-city-label.lbl-topright    { bottom: calc(100% - 4px); left: calc(100% - 4px); }
+.hub-city-label.lbl-topleft     { bottom: calc(100% - 4px); right: calc(100% - 4px); }
+.hub-city-label.lbl-hidden { display: none; }
+.hub-city-pin:hover .hub-city-label.lbl-hidden { display: block; top: calc(100% + 2px); left: 50%; transform: translateX(-50%); z-index: 9; }
 .hub-city-pin.selected-pin .hub-city-label { background: var(--dark); color: var(--white); }
 .map-zoom {
     position: absolute;

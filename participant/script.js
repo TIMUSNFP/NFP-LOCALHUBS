@@ -484,6 +484,7 @@ function initMap() {
     vp.addEventListener('pointercancel', endDrag);
 
     window.addEventListener('resize', layoutMap);
+    document.fonts?.ready.then(() => layoutCityLabels());
     layoutMap();
     // The page section may only just have become visible; re-measure once it settles.
     setTimeout(layoutMap, 300);
@@ -518,7 +519,7 @@ function applyMapTransform() {
     m.stage.style.transform = `translate(${m.ox + m.tx}px, ${m.oy + m.ty}px) scale(${m.s})`;
     m.stage.style.setProperty('--s', m.s);   // pins use this to stay the same size when zoomed
     m.vp.classList.toggle('zoomed', m.s > 1.01);
-    layoutCityLabels();
+    renderClusters();
 }
 
 // Zoom to newS keeping the container point (px, py) fixed under the cursor.
@@ -554,13 +555,15 @@ function flyToCoords(coords, zoom, hubId) {
     applyMapTransform();
 }
 
-// One pin per city, numbered with how many circles are there. Clicking a pin narrows the
-// list to that city (same as picking it in the city dropdown).
+// Pins: one per city, but cities closer than CLUSTER_PX on screen merge into one pin
+// ("Delhi & nearby"), so nothing ever overlaps. Zooming in splits them apart.
+const CLUSTER_PX = 30;
+let cityGroups  = [];   // one per city: { city, ids, n, x, y }
+let clusterSig  = '';
+let focusCities = null; // set when a merged pin that cannot split further is opened
+
 function renderCityPins() {
     if (!mapView) return;
-    mapView.stage.querySelectorAll('.hub-city-pin').forEach(n => n.remove());
-    cityMarkers = [];
-
     const groups = new Map();
     allApprovedHubs.forEach(hub => {
         const c = getHubCoords(hub);
@@ -570,53 +573,120 @@ function renderCityPins() {
         g.lat += c[0]; g.lng += c[1]; g.ids.push(hub.id);
         groups.set(key, g);
     });
-
-    groups.forEach(g => {
-        const n = g.ids.length;
-        const [x, y] = projectToMap(g.lat / n, g.lng / n);
-        const el = document.createElement('button');
-        el.type = 'button';
-        el.className = 'hub-city-pin';
-        el.style.left = x + '%';
-        el.style.top  = y + '%';
-        el.setAttribute('aria-label', `${g.city}: ${n} circle${n !== 1 ? 's' : ''}`);
-        el.innerHTML = `<span class="hub-city-dot"></span><span class="hub-city-label">${escHtml(g.city)} &middot; ${n} circle${n !== 1 ? 's' : ''}</span>`;
-        el.addEventListener('click', () => { if (!mapView.moved) pickCityFromMap(g.city); });
-        mapView.stage.appendChild(el);
-        cityMarkers.push({ city: g.city, ids: g.ids, el, n, x, y, label: el.lastElementChild });
+    cityGroups = [...groups.values()].map(g => {
+        const n = g.ids.length, [x, y] = projectToMap(g.lat / n, g.lng / n);
+        return { city: g.city, ids: g.ids, n, x, y };
     });
-    refreshHubMarkerIcons();
+    clusterSig = '\0';   // force a rebuild
+    renderClusters();
+}
+
+function renderClusters() {
+    const m = mapView;
+    if (!m || !m.sw) return;
+    const scr = g => [m.s * g.x / 100 * m.sw, m.s * g.y / 100 * m.sh];
+    const rest = [...cityGroups].sort((a, b) => b.n - a.n), clusters = [];
+    while (rest.length) {
+        const seed = rest.shift(), [sx, sy] = scr(seed), members = [seed];
+        for (let i = rest.length - 1; i >= 0; i--) {
+            const [qx, qy] = scr(rest[i]);
+            if (Math.hypot(qx - sx, qy - sy) < CLUSTER_PX) members.push(rest.splice(i, 1)[0]);
+        }
+        clusters.push({ seed, members });
+    }
+    const sig = clusters.map(c => c.members.map(g => g.city).sort().join(',')).sort().join('|');
+    if (sig !== clusterSig) {
+        clusterSig = sig;
+        m.stage.querySelectorAll('.hub-city-pin').forEach(n => n.remove());
+        cityMarkers = clusters.map(({ seed, members }) => {
+            const n = members.reduce((t, g) => t + g.n, 0);
+            const name = members.length > 1 ? `${seed.city} & nearby` : seed.city;
+            const text = `${name} · ${n} circle${n !== 1 ? 's' : ''}`;
+            const el = document.createElement('button');
+            el.type = 'button';
+            el.className = 'hub-city-pin';
+            el.style.left = seed.x + '%';
+            el.style.top  = seed.y + '%';
+            el.title = text;
+            el.setAttribute('aria-label', text);
+            el.innerHTML = `<span class="hub-city-dot"></span><span class="hub-city-label"></span>`;
+            const mk = { cities: members.map(g => g.city), members, ids: members.flatMap(g => g.ids), el, n,
+                         x: seed.x, y: seed.y, label: el.lastElementChild, full: text, short: String(n) };
+            el.addEventListener('click', () => { if (!m.moved) openCityPin(mk); });
+            m.stage.appendChild(el);
+            return mk;
+        });
+        refreshHubMarkerIcons();
+    }
     layoutCityLabels();
 }
 
-// Put each city's "Mumbai · 38 circles" label on whichever side of its dot is free, so
-// neighbouring cities (Mumbai/Pune) don't print over each other. Biggest cities get first pick.
+// A merged pin zooms in so its cities separate; once it cannot split any further (or it is
+// a single city) it opens the street map.
+function openCityPin(mk) {
+    const m = mapView;
+    if (mk.cities.length > 1 && m.s < MAP_MAX_SCALE - 0.05) {
+        const xs = mk.members.map(g => g.x), ys = mk.members.map(g => g.y);
+        const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+        const s = clampNum(m.s * 2.2, 1, MAP_MAX_SCALE);
+        m.s  = s;
+        m.tx = m.vp.clientWidth  / 2 - m.ox - s * (cx / 100 * m.sw);
+        m.ty = m.vp.clientHeight / 2 - m.oy - s * (cy / 100 * m.sh);
+        clampMapPan();
+        applyMapTransform();
+        return;
+    }
+    if (mk.cities.length === 1) { pickCityFromMap(mk.cities[0]); return; }
+    focusCities = mk.cities;
+    const cityEl = document.getElementById('hubCityFilter'), searchEl = document.getElementById('hubCitySearch');
+    if (cityEl) cityEl.value = '';
+    if (searchEl) searchEl.value = '';
+    filterHubs(true);
+    document.getElementById('hubCardsList')?.scrollTo?.({ top: 0, behavior: 'smooth' });
+}
+
+// Put each pin's label somewhere free around its dot. Biggest pins pick first. Tries the full
+// text ("Bengaluru · 49 circles") on 8 sides, then a short count pill ("49"); only if even that
+// has no room is the label hidden (hover the dot to read it, or zoom in).
 function layoutCityLabels() {
     const m = mapView;
     if (!m || !m.sw || !cityMarkers.length) return;
+    // reset first: a label hidden or shortened last time would measure wrong
+    cityMarkers.forEach(c => { c.label.className = 'hub-city-label'; c.label.textContent = c.full; });
     const pos = cityMarkers.map(c => ({
         c,
         px: m.ox + m.tx + m.s * (c.x / 100 * m.sw),
         py: m.oy + m.ty + m.s * (c.y / 100 * m.sh),
     }));
-    // every dot is an obstacle, so a label never covers someone else's pin
-    const placed = pos.map(p => ({ l: p.px - 9, t: p.py - 9, r: p.px + 9, b: p.py + 9 }));
-    const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+    const dots = pos.map(p => ({ l: p.px - 9, t: p.py - 9, r: p.px + 9, b: p.py + 9 }));
+    const zc = m.vp.querySelector('.map-zoom');   // the +/-/reset buttons are an obstacle too
+    if (zc) dots.push({ l: zc.offsetLeft, t: zc.offsetTop, r: zc.offsetLeft + zc.offsetWidth, b: zc.offsetTop + zc.offsetHeight });
+    const placed = [];
+    const GAP = 4, vw = m.vp.clientWidth, vh = m.vp.clientHeight;
+    const hit = (a, b) => a.l - GAP < b.r && a.r + GAP > b.l && a.t - GAP < b.b && a.b + GAP > b.t;
+    const inside = r => r.l >= 4 && r.t >= 4 && r.r <= vw - 4 && r.b <= vh - 4;
     pos.sort((a, b) => b.c.n - a.c.n).forEach(({ c, px, py }) => {
-        const w = c.label.offsetWidth, h = c.label.offsetHeight, g = 14;
-        const cand = {
-            right:  { l: px + g,         t: py - h / 2 },
-            left:   { l: px - g - w,     t: py - h / 2 },
-            bottom: { l: px - w / 2,     t: py + g },
-            top:    { l: px - w / 2,     t: py - g - h },
-        };
         let pick = null;
-        for (const side of ['right', 'left', 'bottom', 'top']) {
-            const r = { l: cand[side].l, t: cand[side].t, r: cand[side].l + w, b: cand[side].t + h };
-            // ignore this city's own dot (index 0 rect list holds all dots, own one is tiny and adjacent)
-            if (!placed.some(p => hit(r, p) && !(p.l === px - 9 && p.t === py - 9))) { pick = { side, r }; break; }
+        for (const text of [c.full, c.short]) {
+            c.label.textContent = text;
+            const w = c.label.offsetWidth, h = c.label.offsetHeight, g = 14, d = 10;
+            const cand = {
+                right:       { l: px + g,         t: py - h / 2 },
+                left:        { l: px - g - w,     t: py - h / 2 },
+                bottom:      { l: px - w / 2,     t: py + g },
+                top:         { l: px - w / 2,     t: py - g - h },
+                bottomright: { l: px + d,         t: py + d },
+                bottomleft:  { l: px - d - w,     t: py + d },
+                topright:    { l: px + d,         t: py - d - h },
+                topleft:     { l: px - d - w,     t: py - d - h },
+            };
+            for (const side of Object.keys(cand)) {
+                const r = { l: cand[side].l, t: cand[side].t, r: cand[side].l + w, b: cand[side].t + h };
+                if (inside(r) && !dots.some(x => hit(r, x)) && !placed.some(x => hit(r, x))) { pick = { side, r }; break; }
+            }
+            if (pick) break;
         }
-        c.label.className = 'hub-city-label lbl-' + (pick ? pick.side : 'right') + (pick ? '' : ' lbl-crowded');
+        c.label.className = 'hub-city-label ' + (pick ? 'lbl-' + pick.side : 'lbl-hidden');
         if (pick) placed.push(pick.r);
     });
 }
@@ -630,11 +700,11 @@ function pickCityFromMap(city) {
     document.getElementById('hubCardsList')?.scrollTo?.({ top: 0, behavior: 'smooth' });
 }
 
-// Highlight the city of the selected circle and the city currently chosen in the filter.
+// Highlight the pin holding the selected circle and the pin of the city chosen in the filter.
 function refreshHubMarkerIcons() {
     const cityFilter = document.getElementById('hubCityFilter')?.value || '';
     cityMarkers.forEach(m => {
-        const active = m.ids.includes(selectedHubId) || (cityFilter && m.city === cityFilter);
+        const active = m.ids.includes(selectedHubId) || (cityFilter && m.cities.includes(cityFilter));
         m.el.classList.toggle('selected-pin', !!active);
         m.el.style.zIndex = active ? 5 : 1;
     });
@@ -725,7 +795,10 @@ async function showCityMap(hubs) {
     const token = ++cityToken;
     const els = ensureCityEls();
     els.col.classList.add('city-mode');
-    els.title.textContent = `${hubs[0].city} · ${hubs.length} circle${hubs.length !== 1 ? 's' : ''}`;
+    const perCity = {};
+    hubs.forEach(h => { perCity[h.city] = (perCity[h.city] || 0) + 1; });
+    const topCity = Object.keys(perCity).sort((a, b) => perCity[b] - perCity[a])[0];
+    els.title.textContent = `${topCity}${Object.keys(perCity).length > 1 ? ' & nearby' : ''} · ${hubs.length} circle${hubs.length !== 1 ? 's' : ''}`;
     try { await loadLeaflet(); }
     catch (err) {
         showToast('The street map could not load. The list below still works.', 'warning');
@@ -787,7 +860,7 @@ function syncMapView() {
     const q = (document.getElementById('hubCitySearch')?.value || '').trim();
     const cityFilter = document.getElementById('hubCityFilter')?.value || '';
     const cities = new Set(filteredHubs.map(h => (h.city || '').trim().toLowerCase()));
-    if ((q || cityFilter) && filteredHubs.length && cities.size === 1) {
+    if ((q || cityFilter || focusCities) && filteredHubs.length && (cities.size === 1 || focusCities)) {
         showCityMap(filteredHubs);
         return;
     }
@@ -813,8 +886,31 @@ function demoMumbaiHubs() {
     }));
 }
 
+// TEMPORARY DEMO: ?demo=all, circles in ~40 cities across India (close pairs included).
+function demoAllHubs() {
+    const cities = [['Delhi',28.61,77.21,22],['Gurugram',28.46,77.03,9],['Noida',28.57,77.32,7],['Ghaziabad',28.67,77.45,3],['Chandigarh',30.73,76.78,6],
+        ['Ludhiana',30.90,75.86,3],['Amritsar',31.63,74.87,2],['Dehradun',30.32,78.03,2],['Jaipur',26.91,75.79,8],['Udaipur',24.58,73.68,2],
+        ['Lucknow',26.85,80.95,5],['Kanpur',26.45,80.33,2],['Varanasi',25.32,82.97,2],['Patna',25.59,85.14,4],['Ranchi',23.34,85.31,2],
+        ['Kolkata',22.57,88.36,12],['Guwahati',26.14,91.74,3],['Bhubaneswar',20.30,85.82,4],['Raipur',21.25,81.63,2],['Bhopal',23.26,77.41,4],
+        ['Indore',22.72,75.86,8],['Nagpur',21.15,79.09,5],['Ahmedabad',23.02,72.57,10],['Surat',21.17,72.83,6],['Vadodara',22.31,73.18,4],
+        ['Thane',19.22,72.98,6],['Navi Mumbai',19.03,73.03,7],['Pune',18.52,73.86,15],['Nashik',20.00,73.79,3],['Hyderabad',17.39,78.49,14],
+        ['Visakhapatnam',17.69,83.22,4],['Vijayawada',16.51,80.65,3],['Bengaluru',12.97,77.59,20],['Mysuru',12.30,76.64,2],['Chennai',13.08,80.27,13],
+        ['Coimbatore',11.02,76.96,4],['Madurai',9.93,78.12,2],['Kochi',9.93,76.27,6],['Thiruvananthapuram',8.52,76.94,3],['Panaji',15.50,73.83,3],['Mangaluru',12.91,74.86,2]];
+    const out = demoMumbaiHubs();
+    cities.forEach(([city, lat, lng, n]) => {
+        for (let i = 0; i < n; i++) out.push({
+            id: `demo-${city}-${i}`, status: 'Approved', city, area: city + ' ' + (i + 1), address: city + ' ' + (i + 1), pincode: '',
+            fullName: `Demo Circle ${i + 1}`, displayName: `Demo Circle ${i + 1}`,
+            lat: lat + ((i * 37) % 11 - 5) / 400, lng: lng + ((i * 53) % 11 - 5) / 400,
+            capacity: '10 People', venueType: 'Office', membership: 'NFP ProMember', participantCount: i % 7, hostedBefore: 'No' });
+    });
+    return out;
+}
+
 async function fetchHubs() {
-    if (new URLSearchParams(location.search).get('demo') === 'mumbai') return demoMumbaiHubs();
+    const demo = new URLSearchParams(location.search).get('demo');
+    if (demo === 'all') return demoAllHubs();
+    if (demo === 'mumbai') return demoMumbaiHubs();
     try {
         const res = await fetch(`${API_BASE}/api/hubs?status=Approved`);
         if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
@@ -862,7 +958,8 @@ function populateHubCityFilter(hubs) {
     if (cities.includes(current)) el.value = current;
 }
 
-function filterHubs() {
+function filterHubs(keepFocus) {
+    if (keepFocus !== true) focusCities = null;
     const q = (document.getElementById('hubCitySearch')?.value || '').toLowerCase().trim();
     const cityFilter = document.getElementById('hubCityFilter')?.value || '';
     const availabilityFilter = document.getElementById('hubAvailabilityFilter')?.value || '';
@@ -874,6 +971,7 @@ function filterHubs() {
             h.fullName.toLowerCase().includes(q)
         )) return false;
         if (cityFilter && h.city !== cityFilter) return false;
+        if (focusCities && !focusCities.includes(h.city)) return false;
         if (availabilityFilter) {
             const { isFull } = getHubSpotsInfo(h);
             if (availabilityFilter === 'open' && isFull) return false;
@@ -1024,6 +1122,7 @@ function deselectHub() {
 }
 
 function resetMapView() {
+    focusCities = null;
     fitIndiaView();
     const searchEl = document.getElementById('hubCitySearch');
     if (searchEl) searchEl.value = '';
