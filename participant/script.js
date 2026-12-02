@@ -477,9 +477,9 @@ function initMap() {
             vp.setPointerCapture(e.pointerId);
             vp.classList.add('dragging');
         }
-        if (drag.active) { mapView.tx = drag.tx + dx; mapView.ty = drag.ty + dy; clampMapPan(); applyMapTransform(); }
+        if (drag.active) { mapView.tx = drag.tx + dx; mapView.ty = drag.ty + dy; clampMapPan(); applyMapTransform(true); }
     });
-    const endDrag = () => { drag = null; vp.classList.remove('dragging'); };
+    const endDrag = () => { const was = drag && drag.active; drag = null; vp.classList.remove('dragging'); if (was) renderClusters(); };
     vp.addEventListener('pointerup', endDrag);
     vp.addEventListener('pointercancel', endDrag);
 
@@ -514,12 +514,12 @@ function clampMapPan() {
     m.ty = clampNum(m.ty, -m.oy - m.sh * m.s / 2, vh - m.oy - m.sh * m.s / 2);
 }
 
-function applyMapTransform() {
+function applyMapTransform(noLayout) {
     const m = mapView;
     m.stage.style.transform = `translate(${m.ox + m.tx}px, ${m.oy + m.ty}px) scale(${m.s})`;
     m.stage.style.setProperty('--s', m.s);   // pins use this to stay the same size when zoomed
     m.vp.classList.toggle('zoomed', m.s > 1.01);
-    renderClusters();
+    if (!noLayout) renderClusters();
 }
 
 // Zoom to newS keeping the container point (px, py) fixed under the cursor.
@@ -584,41 +584,49 @@ function renderCityPins() {
 function renderClusters() {
     const m = mapView;
     if (!m || !m.sw) return;
+    // Merge nearby cities; if some pin still cannot fit its name, merge a bit more and retry.
+    for (const radius of [CLUSTER_PX, 42, 56, 72]) {
+        buildClusters(radius);
+        if (layoutCityLabels() === 0) break;
+    }
+}
+
+function buildClusters(radius) {
+    const m = mapView;
     const scr = g => [m.s * g.x / 100 * m.sw, m.s * g.y / 100 * m.sh];
     const rest = [...cityGroups].sort((a, b) => b.n - a.n), clusters = [];
     while (rest.length) {
         const seed = rest.shift(), [sx, sy] = scr(seed), members = [seed];
         for (let i = rest.length - 1; i >= 0; i--) {
             const [qx, qy] = scr(rest[i]);
-            if (Math.hypot(qx - sx, qy - sy) < CLUSTER_PX) members.push(rest.splice(i, 1)[0]);
+            if (Math.hypot(qx - sx, qy - sy) < radius) members.push(rest.splice(i, 1)[0]);
         }
         clusters.push({ seed, members });
     }
     const sig = clusters.map(c => c.members.map(g => g.city).sort().join(',')).sort().join('|');
-    if (sig !== clusterSig) {
-        clusterSig = sig;
-        m.stage.querySelectorAll('.hub-city-pin').forEach(n => n.remove());
-        cityMarkers = clusters.map(({ seed, members }) => {
-            const n = members.reduce((t, g) => t + g.n, 0);
-            const name = members.length > 1 ? `${seed.city} & nearby` : seed.city;
-            const text = `${name} · ${n} circle${n !== 1 ? 's' : ''}`;
-            const el = document.createElement('button');
-            el.type = 'button';
-            el.className = 'hub-city-pin';
-            el.style.left = seed.x + '%';
-            el.style.top  = seed.y + '%';
-            el.title = text;
-            el.setAttribute('aria-label', text);
-            el.innerHTML = `<span class="hub-city-dot"></span><span class="hub-city-label"></span>`;
-            const mk = { cities: members.map(g => g.city), members, ids: members.flatMap(g => g.ids), el, n,
-                         x: seed.x, y: seed.y, label: el.lastElementChild, full: text, short: String(n) };
-            el.addEventListener('click', () => { if (!m.moved) openCityPin(mk); });
-            m.stage.appendChild(el);
-            return mk;
-        });
-        refreshHubMarkerIcons();
-    }
-    layoutCityLabels();
+    if (sig === clusterSig) return;
+    clusterSig = sig;
+    m.stage.querySelectorAll('.hub-city-pin').forEach(n => n.remove());
+    cityMarkers = clusters.map(({ seed, members }) => {
+        const n = members.reduce((t, g) => t + g.n, 0);
+        const name = members.length > 1 ? `${seed.city} & nearby` : seed.city;
+        const full = `${name} · ${n} circle${n !== 1 ? 's' : ''}`;
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'hub-city-pin';
+        el.style.left = seed.x + '%';
+        el.style.top  = seed.y + '%';
+        el.title = full;
+        el.setAttribute('aria-label', full);
+        el.innerHTML = '<span class="hub-city-dot"></span><span class="hub-city-label"></span>';
+        // text tiers, longest first; there is never a bare number, a pin always says where it is
+        const mk = { cities: members.map(g => g.city), members, ids: members.flatMap(g => g.ids), el, n,
+                     x: seed.x, y: seed.y, label: el.lastElementChild, texts: [full, `${seed.city} · ${n}`, seed.city] };
+        el.addEventListener('click', () => { if (!m.moved) openCityPin(mk); });
+        m.stage.appendChild(el);
+        return mk;
+    });
+    refreshHubMarkerIcons();
 }
 
 // A merged pin zooms in so its cities separate; once it cannot split any further (or it is
@@ -646,13 +654,12 @@ function openCityPin(mk) {
 }
 
 // Put each pin's label somewhere free around its dot. Biggest pins pick first. Tries the full
-// text ("Bengaluru · 49 circles") on 8 sides, then a short count pill ("49"); only if even that
-// has no room is the label hidden (hover the dot to read it, or zoom in).
+// text ("Bengaluru · 49 circles"), then shorter ones, on 8 sides. Returns how many pins found no room.
 function layoutCityLabels() {
     const m = mapView;
-    if (!m || !m.sw || !cityMarkers.length) return;
+    if (!m || !m.sw || !cityMarkers.length) return 0;
     // reset first: a label hidden or shortened last time would measure wrong
-    cityMarkers.forEach(c => { c.label.className = 'hub-city-label'; c.label.textContent = c.full; });
+    cityMarkers.forEach(c => { c.label.className = 'hub-city-label'; c.label.textContent = c.texts[0]; });
     const pos = cityMarkers.map(c => ({
         c,
         px: m.ox + m.tx + m.s * (c.x / 100 * m.sw),
@@ -662,12 +669,13 @@ function layoutCityLabels() {
     const zc = m.vp.querySelector('.map-zoom');   // the +/-/reset buttons are an obstacle too
     if (zc) dots.push({ l: zc.offsetLeft, t: zc.offsetTop, r: zc.offsetLeft + zc.offsetWidth, b: zc.offsetTop + zc.offsetHeight });
     const placed = [];
+    let hidden = 0;
     const GAP = 4, vw = m.vp.clientWidth, vh = m.vp.clientHeight;
     const hit = (a, b) => a.l - GAP < b.r && a.r + GAP > b.l && a.t - GAP < b.b && a.b + GAP > b.t;
     const inside = r => r.l >= 4 && r.t >= 4 && r.r <= vw - 4 && r.b <= vh - 4;
     pos.sort((a, b) => b.c.n - a.c.n).forEach(({ c, px, py }) => {
         let pick = null;
-        for (const text of [c.full, c.short]) {
+        for (const text of c.texts) {
             c.label.textContent = text;
             const w = c.label.offsetWidth, h = c.label.offsetHeight, g = 14, d = 10;
             const cand = {
@@ -687,8 +695,9 @@ function layoutCityLabels() {
             if (pick) break;
         }
         c.label.className = 'hub-city-label ' + (pick ? 'lbl-' + pick.side : 'lbl-hidden');
-        if (pick) placed.push(pick.r);
+        if (pick) placed.push(pick.r); else hidden++;
     });
+    return hidden;
 }
 
 function pickCityFromMap(city) {
