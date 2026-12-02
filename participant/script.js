@@ -455,9 +455,8 @@ function initMap() {
         else zoomMapTo(mapView.s * (z === 'in' ? 1.6 : 1 / 1.6), cx, cy);
     });
 
-    // Ctrl/Cmd + wheel zooms; a plain wheel still scrolls the page.
+    // Mouse wheel zooms the map.
     vp.addEventListener('wheel', e => {
-        if (!(e.ctrlKey || e.metaKey)) return;
         e.preventDefault();
         const r = vp.getBoundingClientRect();
         zoomMapTo(mapView.s * (e.deltaY < 0 ? 1.25 : 0.8), e.clientX - r.left, e.clientY - r.top);
@@ -541,7 +540,8 @@ function fitIndiaView() {
 }
 
 // Centre on a [lat, lng] pair. `zoom` keeps the old street-map scale (12 = city, 14 = close).
-function flyToCoords(coords, zoom) {
+function flyToCoords(coords, zoom, hubId) {
+    if (cityView) { if (hubId) focusCityHub(hubId); return; }
     if (!mapView || !coords || !mapView.sw) return;
     const [xp, yp] = projectToMap(coords[0], coords[1]);
     if (xp < 0 || xp > 100 || yp < 0 || yp > 100) return;   // outside India: leave the view alone
@@ -604,6 +604,161 @@ function refreshHubMarkerIcons() {
         m.el.classList.toggle('selected-pin', !!active);
         m.el.style.zIndex = active ? 5 : 1;
     });
+    if (cityView) cityView.markers.forEach(m => {
+        const sel = m._hubId === selectedHubId;
+        m.setIcon(cityPinIcon(sel));
+        m.setZIndexOffset(sel ? 1000 : 0);
+    });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  CITY VIEW — street map of one city, one pin per circle
+//  Shown when the list is narrowed to a single city. Zoom-out is capped so the map never
+//  shows country borders. Leaflet + OpenStreetMap tiles are loaded only when first needed.
+// ═══════════════════════════════════════════════════════════════
+
+let cityView     = null;   // { map, layer, markers: Map(hubId -> marker) }
+let cityEls      = null;
+let cityToken    = 0;
+let leafletPromise = null;
+
+// Free "open in Google Maps" link: no API key, Google resolves the address itself.
+function googleMapsUrl(hub) {
+    const q = [hub.address || hub.area, hub.city, hub.pincode].filter(Boolean).join(', ') ||
+              (hub.lat && hub.lng ? `${hub.lat},${hub.lng}` : hub.city);
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+}
+
+function loadLeaflet() {
+    if (window.L) return Promise.resolve();
+    if (leafletPromise) return leafletPromise;
+    leafletPromise = new Promise((resolve, reject) => {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        document.head.appendChild(css);
+        const js = document.createElement('script');
+        js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        js.onload = resolve;
+        js.onerror = () => { leafletPromise = null; reject(new Error('Leaflet failed to load')); };
+        document.head.appendChild(js);
+    });
+    return leafletPromise;
+}
+
+function ensureCityEls() {
+    if (cityEls) return cityEls;
+    const col = document.querySelector('.pb-map-col');
+    const box = document.createElement('div');
+    box.className = 'hub-city-map';
+    const bar = document.createElement('div');
+    bar.className = 'city-map-bar';
+    bar.innerHTML = '<button type="button" class="city-map-back">&larr; All India</button><span class="city-map-title"></span>';
+    bar.querySelector('button').addEventListener('click', resetMapView);
+    col.append(box, bar);
+    cityEls = { col, box, title: bar.querySelector('.city-map-title') };
+    return cityEls;
+}
+
+function cityPinIcon(selected) {
+    return L.divIcon({
+        className: '',
+        html: `<div class="city-pin${selected ? ' selected' : ''}"></div>`,
+        iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -12],
+    });
+}
+
+function buildHubPopupHTML(hub) {
+    const { isFull, spotsLabel } = getHubSpotsInfo(hub);
+    return `
+        <div class="hub-popup">
+            <div class="hp-header">${circleName(hub)}
+                ${isFull ? '<span class="hp-pending-badge" style="background:#ef4444">Full</span>' : ''}
+            </div>
+            <div class="hp-body">
+                <div class="hp-row"><span>${formatHubAddress(hub)}</span></div>
+                <div class="hp-row"><span>${escHtml(hub.venueType)} &middot; ${escHtml(spotsLabel)}</span></div>
+                <div class="hp-row"><a href="${googleMapsUrl(hub)}" target="_blank" rel="noopener">Open in Google Maps &#8599;</a></div>
+            </div>
+            ${isFull
+                ? '<div class="hp-pending-note" style="color:#ef4444">This Circle is fully booked.</div>'
+                : `<button class="hp-btn" onclick="selectHubById('${escHtml(hub.id)}')">Join This Circle &rarr;</button>`
+            }
+        </div>`;
+}
+
+async function showCityMap(hubs) {
+    const token = ++cityToken;
+    const els = ensureCityEls();
+    els.col.classList.add('city-mode');
+    els.title.textContent = `${hubs[0].city} · ${hubs.length} circle${hubs.length !== 1 ? 's' : ''}`;
+    try { await loadLeaflet(); }
+    catch (err) {
+        showToast('The street map could not load. The list below still works.', 'warning');
+        hideCityMap();
+        return;
+    }
+    if (token !== cityToken) return;   // a newer filter change superseded this one
+
+    if (!cityView) {
+        const map = L.map(els.box, { minZoom: 10, maxZoom: 18, zoomControl: false });
+        L.control.zoom({ position: 'topright' }).addTo(map);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+            maxZoom: 18,
+        }).addTo(map);
+        cityView = { map, layer: L.layerGroup().addTo(map), markers: new Map() };
+    }
+    cityView.map.invalidateSize();
+    cityView.layer.clearLayers();
+    cityView.markers.clear();
+
+    const bounds = [], placed = new Map();
+    hubs.forEach(hub => {
+        const c = getHubCoords(hub);
+        if (!c) return;
+        // Nudge circles that share an exact coordinate so each stays clickable (max ~300 m).
+        const key = `${c[0].toFixed(4)},${c[1].toFixed(4)}`;
+        const n = placed.get(key) || 0;
+        placed.set(key, n + 1);
+        const r = n === 0 ? 0 : Math.min(0.0008 + n * 0.0006, 0.003);
+        const lat = c[0] + Math.sin(n * Math.PI / 3) * r, lng = c[1] + Math.cos(n * Math.PI / 3) * r;
+
+        const marker = L.marker([lat, lng], { icon: cityPinIcon(hub.id === selectedHubId) });
+        marker.bindPopup(buildHubPopupHTML(hub), { maxWidth: 280, minWidth: 240 });
+        marker.on('click', () => highlightHubCard(hub.id));
+        marker._hubId = hub.id;
+        cityView.layer.addLayer(marker);
+        cityView.markers.set(hub.id, marker);
+        bounds.push([lat, lng]);
+    });
+    if (bounds.length) cityView.map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+}
+
+function hideCityMap() {
+    cityToken++;
+    if (cityView) { cityView.map.remove(); cityView = null; }   // fresh map next time, no stale state
+    if (cityEls) cityEls.col.classList.remove('city-mode');
+}
+
+function focusCityHub(hubId) {
+    const m = cityView && cityView.markers.get(hubId);
+    if (!m) return;
+    cityView.map.setView(m.getLatLng(), Math.max(cityView.map.getZoom(), 15));
+    m.openPopup();
+}
+
+// Street map when the list is narrowed to one city; the India map otherwise.
+function syncMapView() {
+    const q = (document.getElementById('hubCitySearch')?.value || '').trim();
+    const cityFilter = document.getElementById('hubCityFilter')?.value || '';
+    const cities = new Set(filteredHubs.map(h => (h.city || '').trim().toLowerCase()));
+    if ((q || cityFilter) && filteredHubs.length && cities.size === 1) {
+        showCityMap(filteredHubs);
+        return;
+    }
+    hideCityMap();
+    if ((q || cityFilter) && filteredHubs.length) flyToCoords(getHubCoords(filteredHubs[0]), 12);
 }
 
 // Fetch hubs from the backend API (replaces localStorage-based getRegistrations())
@@ -682,11 +837,7 @@ function filterHubs() {
     renderHubCards(filteredHubs);
     refreshHubMarkerIcons();
 
-    // If narrowed down by city/search, zoom there
-    if (filteredHubs.length > 0 && (q || cityFilter)) {
-        const coords = getHubCoords(filteredHubs[0]);
-        flyToCoords(coords, 12);
-    }
+    syncMapView();
 }
 
 function sortAndRenderHubs() {
@@ -747,6 +898,7 @@ function renderHubCards(hubs) {
                 <span class="hci-tag">${escHtml(hub.membership)}</span>
                 ${hasDistance ? `<span class="hci-tag hci-distance-tag">${hub.distanceKm.toFixed(1)} km away</span>` : ''}
             </div>
+            <a class="hci-maplink" href="${googleMapsUrl(hub)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open in Google Maps &#8599;</a>
             ${isPending
                 ? '<div class="hci-pending-note">Awaiting NFP approval — check back soon</div>'
                 : isFull
@@ -767,7 +919,7 @@ function highlightHubOnMap(hubId) {
     refreshHubMarkerIcons();
     renderHubCards(filteredHubs);
     const coords = getHubCoords(hub);
-    flyToCoords(coords, 14);
+    flyToCoords(coords, 14, hub.id);
 }
 
 // Called from map marker click — highlight card and pan, no form
@@ -809,7 +961,7 @@ function selectHubById(hubId) {
 
     // Pan map to hub
     const coords = getHubCoords(hub);
-    flyToCoords(coords, 14);
+    flyToCoords(coords, 14, hub.id);
 }
 
 function deselectHub() {
@@ -833,6 +985,7 @@ function resetMapView() {
     renderHubCards(filteredHubs);
     const badge = document.getElementById('mapCountBadge');
     if (badge) badge.textContent = `${allApprovedHubs.length} circle${allApprovedHubs.length !== 1 ? 's' : ''}`;
+    syncMapView();
     refreshHubMarkerIcons();
 }
 
