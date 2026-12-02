@@ -409,120 +409,200 @@ function getHubCoords(hub) {
 }
 
 // ═══════════════════════════════════════════════════════════════
-//  MAP — GOOGLE MAPS
+//  MAP — STATIC INDIA MAP
+//  An official-boundary map of India (Images/MapChart_Map.png) with one pin per city,
+//  plotted from each circle's lat/lng. No tiles, no API key, no third-party service.
 // ═══════════════════════════════════════════════════════════════
 
-// Browser key for the Maps JavaScript API. Browser keys are public by design: lock it
-// down in Google Cloud Console (Application restriction = HTTP referrers for the
-// circles.networkfp.com domain, API restriction = Maps JavaScript API only).
-const GOOGLE_MAPS_API_KEY = 'AIzaSyB8BMwGPsoW1U860PRO0VnsHsc6aaiwh-o';
-// Advanced Markers need a Map ID. Create one in Cloud Console > Map Management and
-// paste it here; 'DEMO_MAP_ID' works for testing but has no custom styling.
-const GOOGLE_MAP_ID = 'DEMO_MAP_ID';
+const MAP_IMG       = 'Images/MapChart_Map.png';
+const MAP_IMG_W     = 1024;
+const MAP_IMG_H     = 1536;
+const MAP_MAX_SCALE = 3;   // the image is 1024px wide; past ~3x it goes soft
 
-let gMap            = null;
-let infoWindow      = null;
-let hubMarkers      = [];
+let mapView         = null;   // { vp, stage, s, tx, ty, ox, oy, sw, sh, moved }
+let cityMarkers     = [];     // { city, ids, el }
 let selectedHubId   = null;
 let allApprovedHubs = [];
 let filteredHubs    = [];
-let AdvancedMarker  = null;
-let gmapsPromise    = null;
 
-const INDIA_BOUNDS = { south: 8, west: 68, north: 37, east: 97.5 };
+// lat/lng -> % position on the image. Linear fit of 15 city checkpoints (same ones the
+// circle-leaders hero uses); worst case is under 0.5% of the image, about 2 px on screen.
+function projectToMap(lat, lng) {
+    return [3.33175 * lng - 225.5623, -2.75974 * lat + 109.1752];
+}
 
-function loadGoogleMaps() {
-    if (window.google && google.maps && google.maps.importLibrary) return Promise.resolve();
-    if (gmapsPromise) return gmapsPromise;
-    gmapsPromise = new Promise((resolve, reject) => {
-        if (!GOOGLE_MAPS_API_KEY) { reject(new Error('GOOGLE_MAPS_API_KEY is not set')); return; }
-        window.__gmapsReady = resolve;
-        const s = document.createElement('script');
-        s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(GOOGLE_MAPS_API_KEY) +
-                '&v=weekly&loading=async&callback=__gmapsReady';
-        s.async = true;
-        s.onerror = () => reject(new Error('Google Maps failed to load'));
-        document.head.appendChild(s);
+function clampNum(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+function initMap() {
+    const vp = document.getElementById('hubMap');
+    if (!vp) return;
+    if (mapView) { layoutMap(); refreshMapMarkers(); return; }
+
+    vp.innerHTML =
+        `<div class="hub-map-stage"><img src="${MAP_IMG}" alt="Map of India showing NFP Circle cities" draggable="false"></div>` +
+        '<div class="map-zoom">' +
+            '<button type="button" data-z="in" aria-label="Zoom in">+</button>' +
+            '<button type="button" data-z="out" aria-label="Zoom out">&minus;</button>' +
+            '<button type="button" data-z="reset" aria-label="Show all of India">&#8634;</button>' +
+        '</div>';
+    mapView = { vp, stage: vp.firstElementChild, s: 1, tx: 0, ty: 0, ox: 0, oy: 0, sw: 0, sh: 0, moved: false };
+
+    vp.querySelector('.map-zoom').addEventListener('click', e => {
+        const z = e.target.closest('button')?.dataset.z;
+        if (!z) return;
+        const cx = vp.clientWidth / 2, cy = vp.clientHeight / 2;
+        if (z === 'reset') fitIndiaView();
+        else zoomMapTo(mapView.s * (z === 'in' ? 1.6 : 1 / 1.6), cx, cy);
     });
-    return gmapsPromise;
+
+    // Ctrl/Cmd + wheel zooms; a plain wheel still scrolls the page.
+    vp.addEventListener('wheel', e => {
+        if (!(e.ctrlKey || e.metaKey)) return;
+        e.preventDefault();
+        const r = vp.getBoundingClientRect();
+        zoomMapTo(mapView.s * (e.deltaY < 0 ? 1.25 : 0.8), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+
+    // Drag to pan (only once zoomed in, so the page still scrolls normally at 1x).
+    let drag = null;
+    vp.addEventListener('pointerdown', e => {
+        if (mapView.s <= 1.01 || e.target.closest('.map-zoom')) return;
+        drag = { x: e.clientX, y: e.clientY, tx: mapView.tx, ty: mapView.ty, id: e.pointerId, active: false };
+        mapView.moved = false;
+    });
+    vp.addEventListener('pointermove', e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.active && Math.hypot(dx, dy) > 5) {
+            drag.active = true; mapView.moved = true;
+            vp.setPointerCapture(e.pointerId);
+            vp.classList.add('dragging');
+        }
+        if (drag.active) { mapView.tx = drag.tx + dx; mapView.ty = drag.ty + dy; clampMapPan(); applyMapTransform(); }
+    });
+    const endDrag = () => { drag = null; vp.classList.remove('dragging'); };
+    vp.addEventListener('pointerup', endDrag);
+    vp.addEventListener('pointercancel', endDrag);
+
+    window.addEventListener('resize', layoutMap);
+    layoutMap();
+    // The page section may only just have become visible; re-measure once it settles.
+    setTimeout(layoutMap, 300);
+    refreshMapMarkers();
+}
+
+// Fit the image inside the container (contain), then re-apply the current zoom.
+function layoutMap() {
+    if (!mapView) return;
+    const vw = mapView.vp.clientWidth, vh = mapView.vp.clientHeight;
+    if (!vw || !vh) return;
+    const fit = Math.min(vw / MAP_IMG_W, vh / MAP_IMG_H) * 0.98;
+    mapView.sw = MAP_IMG_W * fit;
+    mapView.sh = MAP_IMG_H * fit;
+    mapView.ox = (vw - mapView.sw) / 2;
+    mapView.oy = (vh - mapView.sh) / 2;
+    mapView.stage.style.width  = mapView.sw + 'px';
+    mapView.stage.style.height = mapView.sh + 'px';
+    clampMapPan();
+    applyMapTransform();
+}
+
+// Keep the middle of the map inside the container so it can never be dragged away.
+function clampMapPan() {
+    const m = mapView, vw = m.vp.clientWidth, vh = m.vp.clientHeight;
+    m.tx = clampNum(m.tx, -m.ox - m.sw * m.s / 2, vw - m.ox - m.sw * m.s / 2);
+    m.ty = clampNum(m.ty, -m.oy - m.sh * m.s / 2, vh - m.oy - m.sh * m.s / 2);
+}
+
+function applyMapTransform() {
+    const m = mapView;
+    m.stage.style.transform = `translate(${m.ox + m.tx}px, ${m.oy + m.ty}px) scale(${m.s})`;
+    m.stage.style.setProperty('--s', m.s);   // pins use this to stay the same size when zoomed
+    m.vp.classList.toggle('zoomed', m.s > 1.01);
+}
+
+// Zoom to newS keeping the container point (px, py) fixed under the cursor.
+function zoomMapTo(newS, px, py) {
+    const m = mapView;
+    newS = clampNum(newS, 1, MAP_MAX_SCALE);
+    if (newS <= 1.01) { m.s = 1; m.tx = 0; m.ty = 0; }
+    else {
+        const u = (px - m.ox - m.tx) / m.s, v = (py - m.oy - m.ty) / m.s;
+        m.tx = px - m.ox - newS * u;
+        m.ty = py - m.oy - newS * v;
+        m.s = newS;
+    }
+    clampMapPan();
+    applyMapTransform();
 }
 
 function fitIndiaView() {
-    if (gMap) gMap.fitBounds(INDIA_BOUNDS, 16);
+    if (mapView) zoomMapTo(1, 0, 0);
 }
 
-// Pan to a [lat, lng] pair and zoom, the Google equivalent of Leaflet's flyTo.
+// Centre on a [lat, lng] pair. `zoom` keeps the old street-map scale (12 = city, 14 = close).
 function flyToCoords(coords, zoom) {
-    if (!gMap || !coords) return;
-    gMap.panTo({ lat: coords[0], lng: coords[1] });
-    gMap.setZoom(zoom);
+    if (!mapView || !coords || !mapView.sw) return;
+    const [xp, yp] = projectToMap(coords[0], coords[1]);
+    if (xp < 0 || xp > 100 || yp < 0 || yp > 100) return;   // outside India: leave the view alone
+    const m = mapView, s = zoom >= 14 ? 3 : zoom >= 12 ? 2.5 : 2;
+    m.s  = s;
+    m.tx = m.vp.clientWidth  / 2 - m.ox - s * (xp / 100 * m.sw);
+    m.ty = m.vp.clientHeight / 2 - m.oy - s * (yp / 100 * m.sh);
+    clampMapPan();
+    applyMapTransform();
 }
 
-async function initMap() {
-    if (gMap) { refreshMapMarkers(); return; }
+// One pin per city, numbered with how many circles are there. Clicking a pin narrows the
+// list to that city (same as picking it in the city dropdown).
+function renderCityPins() {
+    if (!mapView) return;
+    mapView.stage.querySelectorAll('.hub-city-pin').forEach(n => n.remove());
+    cityMarkers = [];
 
-    const mapEl = document.getElementById('hubMap');
-    try {
-        await loadGoogleMaps();
-        const { Map, InfoWindow } = await google.maps.importLibrary('maps');
-        ({ AdvancedMarkerElement: AdvancedMarker } = await google.maps.importLibrary('marker'));
+    const groups = new Map();
+    allApprovedHubs.forEach(hub => {
+        const c = getHubCoords(hub);
+        if (!c) return;
+        const key = (hub.city || '').trim().toLowerCase();
+        const g = groups.get(key) || { city: hub.city, lat: 0, lng: 0, ids: [] };
+        g.lat += c[0]; g.lng += c[1]; g.ids.push(hub.id);
+        groups.set(key, g);
+    });
 
-        gMap = new Map(mapEl, {
-            mapId: GOOGLE_MAP_ID,
-            center: { lat: 22.5, lng: 82.5 },
-            zoom: 5,
-            gestureHandling: 'greedy',   // scrolling over the map zooms it
-            mapTypeControl: false,
-            streetViewControl: false,
-            fullscreenControl: false,
-            clickableIcons: false,
-        });
-        infoWindow = new InfoWindow({ headerDisabled: true, minWidth: 260, maxWidth: 280 });
-    } catch (err) {
-        console.warn('Map unavailable:', err.message);
-        if (mapEl) mapEl.innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted)">The map is unavailable right now. You can still find a Circle in the list.</div>';
-        // Still load the Circle cards so the list works without the map.
-        refreshMapMarkers();
-        return;
-    }
-
-    fitIndiaView();
-    gMap.addListener('zoom_changed', refreshHubMarkerIcons);
-    gMap.addListener('click', () => infoWindow.close());
-    refreshMapMarkers();
-
-    // Re-frame once the container has fully settled (a late layout shift could
-    // otherwise frame India against a stale size).
-    setTimeout(fitIndiaView, 300);
+    groups.forEach(g => {
+        const n = g.ids.length;
+        const [x, y] = projectToMap(g.lat / n, g.lng / n);
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'hub-city-pin';
+        el.style.left = x + '%';
+        el.style.top  = y + '%';
+        el.setAttribute('aria-label', `${g.city}: ${n} circle${n !== 1 ? 's' : ''}`);
+        el.innerHTML = `<span class="hub-city-dot">${n}</span><span class="hub-city-label">${escHtml(g.city)}</span>`;
+        el.addEventListener('click', () => { if (!mapView.moved) pickCityFromMap(g.city); });
+        mapView.stage.appendChild(el);
+        cityMarkers.push({ city: g.city, ids: g.ids, el });
+    });
+    refreshHubMarkerIcons();
 }
 
-// Zoomed out, a 38px pin covers kilometres of ground, so nearby circles sit on top of each
-// other. Below PIN_FULL_ZOOM each circle is a small dot centred on its real coordinate;
-// zooming in swaps the dots for the full pins (whose tip marks the exact spot). The
-// selected circle is always a full pin so it stands out. The dot sits inside a 32px
-// invisible hit area so it is still easy to tap.
-const PIN_FULL_ZOOM = 13;
-function hubDotSize(zoom) { return zoom <= 7 ? 12 : zoom <= 10 ? 14 : 16; }
-
-function createHubPinContent(isSelected, isPending) {
-    const cls = isSelected ? ' selected-pin' : (isPending ? ' pending-pin' : '');
-    const zoom = gMap ? Math.round(gMap.getZoom()) : 5;
-    const el = document.createElement('div');
-    if (!isSelected && zoom < PIN_FULL_ZOOM) {
-        const size = hubDotSize(zoom);
-        el.innerHTML = `<div class="hub-dot-hit"><div class="hub-dot${cls}" style="width:${size}px;height:${size}px"></div></div>`;
-    } else {
-        el.innerHTML = `<div class="hub-pin${cls}"><span class="hub-pin-inner">&#127968;</span></div>`;
-    }
-    return el.firstElementChild;
+function pickCityFromMap(city) {
+    const cityEl = document.getElementById('hubCityFilter');
+    const searchEl = document.getElementById('hubCitySearch');
+    if (cityEl) cityEl.value = city;
+    if (searchEl) searchEl.value = '';
+    filterHubs();
+    document.getElementById('hubCardsList')?.scrollTo?.({ top: 0, behavior: 'smooth' });
 }
 
-// Re-style every marker for the current zoom and selection (dot or full pin, selected on top).
+// Highlight the city of the selected circle and the city currently chosen in the filter.
 function refreshHubMarkerIcons() {
-    hubMarkers.forEach(m => {
-        const selected = m._hubId === selectedHubId;
-        m.content = createHubPinContent(selected, m._isPending);
-        m.zIndex = selected ? 1000 : 0;
+    const cityFilter = document.getElementById('hubCityFilter')?.value || '';
+    cityMarkers.forEach(m => {
+        const active = m.ids.includes(selectedHubId) || (cityFilter && m.city === cityFilter);
+        m.el.classList.toggle('selected-pin', !!active);
+        m.el.style.zIndex = active ? 5 : 1;
     });
 }
 
@@ -541,9 +621,6 @@ async function fetchHubs() {
 }
 
 async function refreshMapMarkers() {
-    hubMarkers.forEach(m => { m.map = null; });
-    hubMarkers = [];
-
     // Only Approved circles are ever shown to participants — Pending and Rejected
     // hubs stay invisible until an admin approves them (server already filters by
     // status param, but we defensively filter again in case that ever changes).
@@ -555,46 +632,7 @@ async function refreshMapMarkers() {
     const badge = document.getElementById('mapCountBadge');
     if (badge) badge.textContent = `${allApprovedHubs.length} circle${allApprovedHubs.length !== 1 ? 's' : ''}`;
 
-    const placed = new Map();
-
-    allApprovedHubs.forEach(hub => {
-        const coords = getHubCoords(hub);
-        if (!coords) return;
-        // Bucket by the hub's actual (rounded) coordinate, not by city name —
-        // jitter should only kick in for hubs that land on essentially the same
-        // point (e.g. several addresses that all geocoded to the city centroid),
-        // not for every hub that merely shares a city with others. The old
-        // per-city counter grew unboundedly (0.04 + count*0.015 degrees, tens of
-        // km for a city with many circles), which is how pins ended up on
-        // highways outside the city or in the sea for coastal cities like Mumbai.
-        const bucketKey = `${coords[0].toFixed(4)},${coords[1].toFixed(4)}`;
-        const count = placed.get(bucketKey) || 0;
-        placed.set(bucketKey, count + 1);
-        const angle  = count * (Math.PI * 2 / 6);
-        // Small, capped spiral (max ~330m) — enough to make overlapping pins
-        // individually clickable without flying them away from their real area.
-        const radius = count === 0 ? 0 : Math.min(0.0008 + count * 0.0006, 0.003);
-        const lat    = coords[0] + Math.sin(angle) * radius;
-        const lng    = coords[1] + Math.cos(angle) * radius;
-
-        const isPending = hub.status === 'Pending';
-        const marker = gMap ? new AdvancedMarker({
-            map: gMap,
-            position: { lat, lng },
-            content: createHubPinContent(hub.id === selectedHubId, isPending),
-            gmpClickable: true,
-        }) : null;
-        if (!marker) return;
-        marker.addListener('click', () => {
-            infoWindow.setContent(buildHubPopupHTML(hub));
-            infoWindow.open({ map: gMap, anchor: marker });
-            highlightHubCard(hub.id);
-        });
-        marker._hubId    = hub.id;
-        marker._isPending = isPending;
-        hubMarkers.push(marker);
-    });
-
+    renderCityPins();
     renderHubCards(filteredHubs);
 }
 
@@ -605,31 +643,6 @@ function getHubSpotsInfo(hub) {
     const left = limit - taken;
     if (left <= 0) return { isFull: true, spotsLabel: 'Full' };
     return { isFull: false, spotsLabel: `${left} spot${left === 1 ? '' : 's'} left` };
-}
-
-function buildHubPopupHTML(hub) {
-    const isPending = hub.status === 'Pending';
-    const { isFull, spotsLabel } = getHubSpotsInfo(hub);
-    return `
-        <div class="hub-popup">
-            <div class="hp-header">${circleName(hub)}
-                ${isPending ? '<span class="hp-pending-badge">Opening Soon</span>' : ''}
-                ${!isPending && isFull ? '<span class="hp-pending-badge" style="background:#ef4444">Full</span>' : ''}
-            </div>
-            <div class="hp-body">
-                <div class="hp-row"><span>${formatHubAddress(hub)}</span></div>
-                <div class="hp-row"><span>${escHtml(hub.venueType)}</span></div>
-                <div class="hp-row"><span>${escHtml(spotsLabel)}</span></div>
-                <div class="hp-row"><span>${escHtml(hub.membership)}</span></div>
-            </div>
-            ${isPending
-                ? '<div class="hp-pending-note">This Circle is awaiting NFP approval. Registration will open shortly.</div>'
-                : isFull
-                    ? '<div class="hp-pending-note" style="color:#ef4444">This Circle is fully booked.</div>'
-                    : `<button class="hp-btn" onclick="selectHubById('${escHtml(hub.id)}')">Join This Circle &rarr;</button>`
-            }
-        </div>
-    `;
 }
 
 function populateHubCityFilter(hubs) {
@@ -667,6 +680,7 @@ function filterHubs() {
     const badge = document.getElementById('mapCountBadge');
     if (badge) badge.textContent = `${filteredHubs.length} circle${filteredHubs.length !== 1 ? 's' : ''}`;
     renderHubCards(filteredHubs);
+    refreshHubMarkerIcons();
 
     // If narrowed down by city/search, zoom there
     if (filteredHubs.length > 0 && (q || cityFilter)) {
@@ -819,6 +833,7 @@ function resetMapView() {
     renderHubCards(filteredHubs);
     const badge = document.getElementById('mapCountBadge');
     if (badge) badge.textContent = `${allApprovedHubs.length} circle${allApprovedHubs.length !== 1 ? 's' : ''}`;
+    refreshHubMarkerIcons();
 }
 
 // Approximate distance between two lat/lng points, in kilometers (Haversine formula).
@@ -1078,6 +1093,6 @@ function resetParticipantForm() {
     updateParticipantSubmitGate();
     selectedHubId = null;
     document.getElementById('regFormPanel')?.classList.add('hidden');
-    if (gMap) refreshHubMarkerIcons();
+    refreshHubMarkerIcons();
     renderHubCards(filteredHubs);
 }

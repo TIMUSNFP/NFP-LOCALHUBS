@@ -933,8 +933,10 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
 .hub-map {
     height: 100%;
     width: 100%;
-    background: var(--brand-mint);
+    background: #f4f6f8;
     z-index: 1;
+    position: relative;
+    overflow: hidden;
 }
 .map-count-badge {
     position: absolute;
@@ -974,59 +976,81 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
 .approved-dot { background: var(--primary); }
 .selected-dot  { background: var(--primary); box-shadow: 0 0 0 3px rgba(255, 80, 0, .35); }
 
-/* Custom hub marker (Google Advanced Marker content) */
-.hub-pin {
-    width: 38px;
-    height: 38px;
-    border-radius: 50% 50% 50% 0;
-    transform: rotate(-45deg);
+/* Static India map: city pins, zoom controls */
+.hub-map-stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; transition: transform .35s ease; will-change: transform; }
+.hub-map.dragging .hub-map-stage { transition: none; }
+.hub-map-stage img { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.hub-map.zoomed { cursor: grab; touch-action: none; }
+.hub-map.zoomed.dragging { cursor: grabbing; }
+.hub-city-pin {
+    position: absolute;
+    /* counter-scale by the map zoom so pins keep their on-screen size */
+    transform: translate(-50%, -50%) scale(calc(1 / var(--s, 1)));
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
+}
+.hub-city-dot {
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border-radius: 999px;
     background: var(--primary);
-    border: 3px solid var(--white);
-    box-shadow: var(--shadow-md);
-    cursor: pointer;
-    transition: transform var(--transition), background var(--transition);
-}
-.hub-pin:hover { background: var(--primary-dark); }
-/* The selected circle stays bright orange: a glow ring and a slightly larger pin mark it, not a colour change. */
-.hub-pin.selected-pin { background: var(--primary); box-shadow: 0 0 0 5px rgba(255, 80, 0, .35), var(--shadow-md); transform: rotate(-45deg) scale(1.15); }
-.hub-pin.pending-pin { background: var(--warning); }
-.hub-pin-inner {
-    transform: rotate(45deg);
-    font-size: var(--fs-base);
-    line-height: 1;
-}
-/* Small dots shown when the map is zoomed out (full pins appear from zoom 13) */
-.hub-dot-hit {
-    width: 32px;
-    height: 32px;
-    transform: translateY(50%); /* advanced markers anchor bottom-centre; centre the dot on its coordinate */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
-.hub-dot {
-    border-radius: 50%;
-    background: var(--primary);
+    color: #fff;
     border: 2px solid var(--white);
     box-shadow: var(--shadow-md);
-    box-sizing: border-box;
-    transition: background var(--transition);
+    font-size: var(--fs-xs);
+    font-weight: 800;
+    line-height: 20px;
+    text-align: center;
+    transition: background var(--transition), transform var(--transition);
 }
-.hub-dot-hit:hover .hub-dot { background: var(--primary-dark); }
-.hub-dot.selected-pin { background: var(--primary); }
-.hub-dot.pending-pin { background: var(--warning); }
-/* Google InfoWindow popup: strip the default padding/close chrome so the orange header runs edge to edge */
-.gm-style .gm-style-iw-c {
-    border-radius: var(--radius-md) !important;
-    box-shadow: var(--shadow-xl) !important;
-    padding: 0 !important;
-    min-width: 260px;
+.hub-city-pin:hover .hub-city-dot,
+.hub-city-pin:focus-visible .hub-city-dot { background: var(--primary-dark); transform: scale(1.12); }
+.hub-city-pin.selected-pin .hub-city-dot { box-shadow: 0 0 0 5px rgba(255, 80, 0, .35), var(--shadow-md); transform: scale(1.15); }
+.hub-city-label {
+    display: none;
+    position: absolute;
+    top: 100%;
+    margin-top: 3px;
+    white-space: nowrap;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--dark);
+    background: rgba(255, 255, 255, .85);
+    padding: 1px 6px;
+    border-radius: 6px;
+    pointer-events: none;
 }
-.gm-style .gm-style-iw-d { overflow: hidden !important; max-height: none !important; }
+.hub-map.zoomed .hub-city-label,
+.hub-city-pin.selected-pin .hub-city-label { display: block; }
+.map-zoom {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.map-zoom button {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--dark);
+    font-size: var(--fs-lg);
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+}
+.map-zoom button:hover { background: var(--brand-ultra); }
 .hub-popup { font-family: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
 .hp-header {
     background: var(--primary);
