@@ -433,6 +433,46 @@ function projectToMap(lat, lng) {
 
 function clampNum(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
+// The lat/lng fit is good to ~0.5%, which can drop a border or coastal city just outside the
+// outline (Amritsar). So read the map image once and move any pin that lands off India to
+// the nearest land, set slightly inside the edge.
+let landMask = null;   // { data, w, h } once the image has been read
+function loadLandMask() {
+    const img = new Image();
+    img.onload = () => {
+        try {
+            const c = document.createElement('canvas');
+            c.width = MAP_IMG_W; c.height = MAP_IMG_H;
+            const ctx = c.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0, MAP_IMG_W, MAP_IMG_H);
+            landMask = { data: ctx.getImageData(0, 0, MAP_IMG_W, MAP_IMG_H).data, w: MAP_IMG_W, h: MAP_IMG_H };
+            if (cityGroups.length) renderCityPins();
+        } catch (e) { /* canvas blocked: keep the unsnapped positions */ }
+    };
+    img.src = MAP_IMG;
+}
+function isLand(px, py) {
+    if (!landMask || px < 0 || py < 0 || px >= landMask.w || py >= landMask.h) return false;
+    const i = (Math.round(py) * landMask.w + Math.round(px)) * 4, d = landMask.data;
+    return d[i + 3] > 128 && (d[i] + d[i + 1] + d[i + 2]) / 3 < 246;
+}
+// x, y in % of the image -> same, moved onto land if it fell off (at most ~40 px away)
+function snapToLand(x, y) {
+    if (!landMask) return [x, y];
+    const px = x / 100 * MAP_IMG_W, py = y / 100 * MAP_IMG_H;
+    if (isLand(px, py)) return [x, y];
+    for (let r = 2; r <= 40; r += 2) {
+        for (let a = 0; a < 360; a += 10) {
+            const rad = a * Math.PI / 180, qx = px + r * Math.cos(rad), qy = py + r * Math.sin(rad);
+            if (!isLand(qx, qy)) continue;
+            // step a further 10 px the same way so the dot sits inside the coast, not on it
+            const ix = isLand(qx + 10 * Math.cos(rad), qy + 10 * Math.sin(rad)) ? 10 : 0;
+            return [(qx + ix * Math.cos(rad)) / MAP_IMG_W * 100, (qy + ix * Math.sin(rad)) / MAP_IMG_H * 100];
+        }
+    }
+    return [x, y];
+}
+
 function initMap() {
     const vp = document.getElementById('hubMap');
     if (!vp) return;
@@ -483,6 +523,7 @@ function initMap() {
     vp.addEventListener('pointerup', endDrag);
     vp.addEventListener('pointercancel', endDrag);
 
+    loadLandMask();
     window.addEventListener('resize', layoutMap);
     document.fonts?.ready.then(() => layoutCityLabels());
     layoutMap();
@@ -574,7 +615,7 @@ function renderCityPins() {
         groups.set(key, g);
     });
     cityGroups = [...groups.values()].map(g => {
-        const n = g.ids.length, [x, y] = projectToMap(g.lat / n, g.lng / n);
+        const n = g.ids.length, [x, y] = snapToLand(...projectToMap(g.lat / n, g.lng / n));
         return { city: g.city, ids: g.ids, n, x, y };
     });
     clusterSig = '\0';   // force a rebuild
