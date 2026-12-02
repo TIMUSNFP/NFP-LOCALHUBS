@@ -518,6 +518,7 @@ function applyMapTransform() {
     m.stage.style.transform = `translate(${m.ox + m.tx}px, ${m.oy + m.ty}px) scale(${m.s})`;
     m.stage.style.setProperty('--s', m.s);   // pins use this to stay the same size when zoomed
     m.vp.classList.toggle('zoomed', m.s > 1.01);
+    layoutCityLabels();
 }
 
 // Zoom to newS keeping the container point (px, py) fixed under the cursor.
@@ -579,12 +580,45 @@ function renderCityPins() {
         el.style.left = x + '%';
         el.style.top  = y + '%';
         el.setAttribute('aria-label', `${g.city}: ${n} circle${n !== 1 ? 's' : ''}`);
-        el.innerHTML = `<span class="hub-city-dot">${n}</span><span class="hub-city-label">${escHtml(g.city)}</span>`;
+        el.innerHTML = `<span class="hub-city-dot"></span><span class="hub-city-label">${escHtml(g.city)} &middot; ${n} circle${n !== 1 ? 's' : ''}</span>`;
         el.addEventListener('click', () => { if (!mapView.moved) pickCityFromMap(g.city); });
         mapView.stage.appendChild(el);
-        cityMarkers.push({ city: g.city, ids: g.ids, el });
+        cityMarkers.push({ city: g.city, ids: g.ids, el, n, x, y, label: el.lastElementChild });
     });
     refreshHubMarkerIcons();
+    layoutCityLabels();
+}
+
+// Put each city's "Mumbai · 38 circles" label on whichever side of its dot is free, so
+// neighbouring cities (Mumbai/Pune) don't print over each other. Biggest cities get first pick.
+function layoutCityLabels() {
+    const m = mapView;
+    if (!m || !m.sw || !cityMarkers.length) return;
+    const pos = cityMarkers.map(c => ({
+        c,
+        px: m.ox + m.tx + m.s * (c.x / 100 * m.sw),
+        py: m.oy + m.ty + m.s * (c.y / 100 * m.sh),
+    }));
+    // every dot is an obstacle, so a label never covers someone else's pin
+    const placed = pos.map(p => ({ l: p.px - 9, t: p.py - 9, r: p.px + 9, b: p.py + 9 }));
+    const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+    pos.sort((a, b) => b.c.n - a.c.n).forEach(({ c, px, py }) => {
+        const w = c.label.offsetWidth, h = c.label.offsetHeight, g = 14;
+        const cand = {
+            right:  { l: px + g,         t: py - h / 2 },
+            left:   { l: px - g - w,     t: py - h / 2 },
+            bottom: { l: px - w / 2,     t: py + g },
+            top:    { l: px - w / 2,     t: py - g - h },
+        };
+        let pick = null;
+        for (const side of ['right', 'left', 'bottom', 'top']) {
+            const r = { l: cand[side].l, t: cand[side].t, r: cand[side].l + w, b: cand[side].t + h };
+            // ignore this city's own dot (index 0 rect list holds all dots, own one is tiny and adjacent)
+            if (!placed.some(p => hit(r, p) && !(p.l === px - 9 && p.t === py - 9))) { pick = { side, r }; break; }
+        }
+        c.label.className = 'hub-city-label lbl-' + (pick ? pick.side : 'right') + (pick ? '' : ' lbl-crowded');
+        if (pick) placed.push(pick.r);
+    });
 }
 
 function pickCityFromMap(city) {
