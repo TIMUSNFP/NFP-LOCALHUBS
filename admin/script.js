@@ -534,6 +534,92 @@ async function submitStartEdition() {
     }
 }
 
+// ═══════════════════ EDITION SCHEDULE (AUTO-ROTATION) ═══════════════════
+// A list of upcoming Circle dates. With auto-rotate on, the day AFTER the active edition's
+// event the server starts the next edition for the next date in this list and opens both
+// registration forms (see rotateOnce in backend/routes/settings.js). Nothing to run or schedule.
+const DEFAULT_SCHEDULE = ['2027-04-28', '2027-07-28', '2027-10-27'];
+const SCHEDULE_MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+let scheduleDraft = [];
+let scheduleAuto = true;
+
+function isoAddDays(iso, n) {
+    const d = new Date(iso + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+}
+function prettyIso(iso) {
+    const d = new Date(iso + 'T00:00:00Z');
+    if (Number.isNaN(d.getTime())) return iso;
+    return `${d.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' })} ${d.getUTCDate()} ${SCHEDULE_MONTHS_LONG[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+function lastWednesdayIso(year, monthIdx) {
+    const d = new Date(Date.UTC(year, monthIdx + 1, 0));
+    while (d.getUTCDay() !== 3) d.setUTCDate(d.getUTCDate() - 1);
+    return d.toISOString().slice(0, 10);
+}
+
+function openScheduleModal() {
+    const saved = formSettings.schedule || [];
+    scheduleDraft = saved.length ? [...saved] : [...DEFAULT_SCHEDULE];
+    scheduleAuto = saved.length ? !!formSettings.autoRotate : true;   // first time: suggest ON
+    const titleEl = document.getElementById('detailsTitle');
+    if (titleEl) titleEl.textContent = 'Edition Schedule';
+    renderScheduleModal();
+    openDetailsOverlay();
+}
+
+function renderScheduleModal() {
+    const active = formSettings.activeEdition;
+    const cur = (editionDetails[active] || {}).eventDate;
+    const dates = scheduleDraft.filter(Boolean).sort();
+    let status = '';
+    if (!scheduleAuto) status = 'Auto-rotate is OFF. You start each edition yourself with "Start New Edition".';
+    else if (!cur) status = `Set Edition ${active}'s event date (Edit Edition Details) so the next one knows when to open.`;
+    else {
+        const next = dates.find(d => d > cur);
+        status = next
+            ? `Edition ${active} is on <strong>${prettyIso(cur)}</strong>. On <strong>${prettyIso(isoAddDays(cur, 1))}</strong>, Edition ${active + 1} (<strong>${prettyIso(next)}</strong>) opens automatically for Circle Leaders and Participants.`
+            : `Edition ${active} is on <strong>${prettyIso(cur)}</strong>, and no later date is scheduled, so nothing will open after it. Add more dates below.`;
+    }
+    const rows = scheduleDraft.map((d, i) => `
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+            <input type="date" class="form-input" style="flex:1" value="${escHtml(d)}" onchange="scheduleDraft[${i}]=this.value;renderScheduleModal()">
+            <span style="min-width:140px;font-size:13px;color:var(--muted)">${d ? prettyIso(d) : ''}</span>
+            <button class="act-btn act-reject" type="button" onclick="scheduleDraft.splice(${i},1);renderScheduleModal()" aria-label="Remove date">Remove</button>
+        </div>`).join('');
+    document.getElementById('detailsContent').innerHTML = `
+        <label style="display:flex;gap:10px;align-items:center;font-weight:700;margin-bottom:10px;cursor:pointer">
+            <input type="checkbox" ${scheduleAuto ? 'checked' : ''} onchange="scheduleAuto=this.checked;renderScheduleModal()">
+            Auto-open registration for the next date, the day after each event
+        </label>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:16px">${status}</p>
+        <div class="detail-item"><label>Circle dates</label>${rows || '<p style="color:var(--muted);font-size:14px">No dates yet.</p>'}</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+            <button class="btn-outline btn-sm" type="button" onclick="scheduleDraft.push('');renderScheduleModal()">+ Add date</button>
+            <button class="btn-outline btn-sm" type="button" onclick="addScheduleYear()">+ Add next year (last Wed of Apr, Jul, Oct)</button>
+        </div>
+        <p style="color:var(--muted);font-size:13px">Each new edition copies the previous start/end times and is titled "NFP Circle – Month Year". Circles do not carry over, so move leaders forward as usual.</p>
+        <div class="modal-btns">
+            <button class="btn-outline" onclick="closeDetailsModal()">Cancel</button>
+            <button class="btn-primary" onclick="submitSchedule()">Save schedule</button>
+        </div>`;
+}
+
+function addScheduleYear() {
+    const years = scheduleDraft.filter(Boolean).map(d => parseInt(d.slice(0, 4), 10));
+    const year = years.length ? Math.max(...years) + 1 : new Date().getFullYear();
+    [3, 6, 9].forEach(m => scheduleDraft.push(lastWednesdayIso(year, m)));
+    renderScheduleModal();
+}
+
+async function submitSchedule() {
+    const dates = [...new Set(scheduleDraft.filter(Boolean))].sort();
+    if (scheduleAuto && !dates.length) { showToast('Add at least one date, or switch auto-rotate off.', 'error'); return; }
+    const ok = await patchSettings({ autoRotate: scheduleAuto, schedule: dates });
+    if (ok) { closeDetailsModal(); showToast(scheduleAuto ? 'Schedule saved. Registration will open automatically.' : 'Schedule saved (auto-rotate is off).', 'success'); }
+}
+
 // Lets the active edition's theme/date be corrected after the fact (e.g. a
 // venue date slips) without starting a whole new edition — every mailer that
 // hasn't gone out yet for this edition will pick up the change automatically.

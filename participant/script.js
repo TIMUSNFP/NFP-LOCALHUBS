@@ -56,7 +56,43 @@ function renderHeroMapPins() {
 let pendingAction = null;
 
 // ═══════════════════ INIT ═══════════════════
+// ═══════════════════ NEXT CIRCLE DATES (admin "Edition Schedule") ═══════════════════
+// The banner, hero pill and "next circle" copy follow the schedule the admin saved, so they
+// roll forward by themselves after each Circle. The dates written in the HTML are only the
+// fallback shown if /api/settings can't be reached.
+async function applyScheduleCopy() {
+    try {
+        const res = await fetch(`${API_BASE}/api/settings`);
+        if (!res.ok) return;
+        const s = await res.json();
+        const today = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+        let dates = Array.isArray(s.upcomingDates) ? s.upcomingDates.slice(0, 4) : [];
+        if (!dates.length && s.activeEditionEventDate && s.activeEditionEventDate >= today) dates = [s.activeEditionEventDate];
+        if (!dates.length) return;
+
+        const MON  = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const part = iso => { const [y, m, d] = iso.split('-').map(Number); return { y, m: m - 1, d }; };
+        const ord  = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
+        const short = iso => { const p = part(iso); return `${p.d} ${MON[p.m]}`; };
+        const sameYear = dates.every(d => part(d).y === part(dates[0]).y);
+        const list = sameYear
+            ? dates.map(short).join(' · ') + ' ' + part(dates[0]).y
+            : dates.map(d => `${short(d)} ${part(d).y}`).join(' · ');
+        const p0 = part(dates[0]);
+        const setAll = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
+
+        setAll('.top-banner strong', el => { el.textContent = dates.length > 1 ? 'Next NFP Circles' : 'Next NFP Circle'; });
+        setAll('.top-banner-dates', el => { el.textContent = list; });
+        setAll('.launch-banner-text', el => { el.innerHTML = `<strong>Next NFP Circle</strong> — ${p0.d} ${MON[p0.m]} ${p0.y}`; });
+        setAll('.lh-next-circle-title', el => { el.textContent = `The Next NFP Circle is on ${p0.d} ${LONG[p0.m]} ${p0.y}`; });
+        setAll('.rcs-pill', el => { el.textContent = `${p0.d} ${MON[p0.m].toUpperCase()} ${p0.y}`; });
+        setAll('.js-next-long', el => { el.textContent = `${ord(p0.d)} ${LONG[p0.m]} ${p0.y}`; });
+    } catch (e) { /* keep the copy already in the page */ }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    applyScheduleCopy();
     handleNavbarScroll();
     bindMobileInputs();
     renderHeroMapPins();

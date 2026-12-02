@@ -92,10 +92,10 @@ router.get('/settings', async (req, res) => {
 
 // PATCH /api/admin/settings — open or close the public forms, or change which
 // edition new public submissions get tagged with.
-// Body: { hubFormOpen?: boolean, participantFormOpen?: boolean, activeEdition?: number }
+// Body: { hubFormOpen?, participantFormOpen?, activeEdition?, autoRotate?: boolean, schedule?: string[] }
 router.patch('/settings', async (req, res) => {
   try {
-    const { hubFormOpen, participantFormOpen, activeEdition } = req.body || {};
+    const { hubFormOpen, participantFormOpen, activeEdition, autoRotate, schedule } = req.body || {};
 
     const upsert = (key, val) =>
       db.run(
@@ -107,6 +107,16 @@ router.patch('/settings', async (req, res) => {
     if (typeof hubFormOpen === 'boolean') await upsert('hub_form_open', hubFormOpen ? 'true' : 'false');
     if (typeof participantFormOpen === 'boolean') await upsert('participant_form_open', participantFormOpen ? 'true' : 'false');
     if (Number.isInteger(activeEdition) && activeEdition > 0) await upsert('active_edition', String(activeEdition));
+    if (typeof autoRotate === 'boolean') await upsert('auto_rotate', autoRotate ? 'true' : 'false');
+    if (Array.isArray(schedule)) {
+      // Real calendar dates only, de-duplicated and sorted.
+      const isRealDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)
+        && !Number.isNaN(Date.parse(d + 'T00:00:00Z')) && new Date(d + 'T00:00:00Z').toISOString().slice(0, 10) === d;
+      if (schedule.length > 60 || !schedule.every(isRealDate)) {
+        return res.status(400).json({ error: 'Schedule must be up to 60 valid dates (YYYY-MM-DD).' });
+      }
+      await upsert('edition_schedule', JSON.stringify([...new Set(schedule)].sort()));
+    }
 
     res.json(await readFormSettings());
   } catch (e) {

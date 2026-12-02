@@ -84,8 +84,8 @@ router.post('/', async (req, res) => {
     const body = req.body || {};
 
     // Reject if admin has closed participant registrations.
-    const setting = await db.get("SELECT value FROM settings WHERE key = 'participant_form_open'");
-    if (setting && setting.value === 'false') {
+    // (via readFormSettings so a due auto-rotation has already opened the forms)
+    if (!(await readFormSettings()).participantFormOpen) {
       return res.status(403).json({ error: 'Circle registrations are currently closed.' });
     }
 
