@@ -974,7 +974,7 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
 .approved-dot { background: var(--primary); }
 .selected-dot  { background: var(--primary); box-shadow: 0 0 0 3px rgba(255, 80, 0, .35); }
 
-/* Leaflet custom hub marker */
+/* Custom hub marker (Google Advanced Marker content) */
 .hub-pin {
     width: 38px;
     height: 38px;
@@ -1002,6 +1002,7 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
 .hub-dot-hit {
     width: 32px;
     height: 32px;
+    transform: translateY(50%); /* advanced markers anchor bottom-centre; centre the dot on its coordinate */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1018,15 +1019,14 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
 .hub-dot-hit:hover .hub-dot { background: var(--primary-dark); }
 .hub-dot.selected-pin { background: var(--primary); }
 .hub-dot.pending-pin { background: var(--warning); }
-/* Leaflet popup */
-.leaflet-popup-content-wrapper {
+/* Google InfoWindow popup: strip the default padding/close chrome so the orange header runs edge to edge */
+.gm-style .gm-style-iw-c {
     border-radius: var(--radius-md) !important;
     box-shadow: var(--shadow-xl) !important;
     padding: 0 !important;
-    overflow: hidden;
     min-width: 260px;
 }
-.leaflet-popup-content { margin: 0 !important; }
+.gm-style .gm-style-iw-d { overflow: hidden !important; max-height: none !important; }
 .hub-popup { font-family: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
 .hp-header {
     background: var(--primary);

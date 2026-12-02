@@ -409,66 +409,91 @@ function getHubCoords(hub) {
 }
 
 // ═══════════════════════════════════════════════════════════════
-//  MAP — LEAFLET
+//  MAP — GOOGLE MAPS
 // ═══════════════════════════════════════════════════════════════
 
-let leafletMap      = null;
+// Browser key for the Maps JavaScript API. Browser keys are public by design: lock it
+// down in Google Cloud Console (Application restriction = HTTP referrers for the
+// circles.networkfp.com domain, API restriction = Maps JavaScript API only).
+const GOOGLE_MAPS_API_KEY = 'AIzaSyB8BMwGPsoW1U860PRO0VnsHsc6aaiwh-o';
+// Advanced Markers need a Map ID. Create one in Cloud Console > Map Management and
+// paste it here; 'DEMO_MAP_ID' works for testing but has no custom styling.
+const GOOGLE_MAP_ID = 'DEMO_MAP_ID';
+
+let gMap            = null;
+let infoWindow      = null;
 let hubMarkers      = [];
 let selectedHubId   = null;
 let allApprovedHubs = [];
 let filteredHubs    = [];
+let AdvancedMarker  = null;
+let gmapsPromise    = null;
 
-const INDIA_BOUNDS = [[8, 68], [37, 97.5]];
+const INDIA_BOUNDS = { south: 8, west: 68, north: 37, east: 97.5 };
 
-// fitBounds() itself is unreliable here — it consistently under-zooms by a
-// full level versus what its own getBoundsZoom() reports as the correct fit
-// (verified: fitBounds -> zoom 4, getBoundsZoom -> zoom 5 for the same bounds
-// and padding), which is what caused the map to show most of Asia instead of
-// framing India. Computing the zoom via getBoundsZoom() and driving the view
-// with setView() directly sidesteps that discrepancy.
-function fitIndiaView(map, animate) {
-    const center = L.latLngBounds(INDIA_BOUNDS).getCenter();
-    const zoom = map.getBoundsZoom(INDIA_BOUNDS, false, [16, 16]);
-    if (animate) map.flyTo(center, zoom, { duration: 1.2 });
-    else map.setView(center, zoom);
+function loadGoogleMaps() {
+    if (window.google && google.maps && google.maps.importLibrary) return Promise.resolve();
+    if (gmapsPromise) return gmapsPromise;
+    gmapsPromise = new Promise((resolve, reject) => {
+        if (!GOOGLE_MAPS_API_KEY) { reject(new Error('GOOGLE_MAPS_API_KEY is not set')); return; }
+        window.__gmapsReady = resolve;
+        const s = document.createElement('script');
+        s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(GOOGLE_MAPS_API_KEY) +
+                '&v=weekly&loading=async&callback=__gmapsReady';
+        s.async = true;
+        s.onerror = () => reject(new Error('Google Maps failed to load'));
+        document.head.appendChild(s);
+    });
+    return gmapsPromise;
 }
 
-function initMap() {
-    if (!window.L) { console.warn('Leaflet not loaded'); return; }
+function fitIndiaView() {
+    if (gMap) gMap.fitBounds(INDIA_BOUNDS, 16);
+}
 
-    if (leafletMap) {
-        leafletMap.invalidateSize();
+// Pan to a [lat, lng] pair and zoom, the Google equivalent of Leaflet's flyTo.
+function flyToCoords(coords, zoom) {
+    if (!gMap || !coords) return;
+    gMap.panTo({ lat: coords[0], lng: coords[1] });
+    gMap.setZoom(zoom);
+}
+
+async function initMap() {
+    if (gMap) { refreshMapMarkers(); return; }
+
+    const mapEl = document.getElementById('hubMap');
+    try {
+        await loadGoogleMaps();
+        const { Map, InfoWindow } = await google.maps.importLibrary('maps');
+        ({ AdvancedMarkerElement: AdvancedMarker } = await google.maps.importLibrary('marker'));
+
+        gMap = new Map(mapEl, {
+            mapId: GOOGLE_MAP_ID,
+            center: { lat: 22.5, lng: 82.5 },
+            zoom: 5,
+            gestureHandling: 'greedy',   // scrolling over the map zooms it
+            mapTypeControl: false,
+            streetViewControl: false,
+            fullscreenControl: false,
+            clickableIcons: false,
+        });
+        infoWindow = new InfoWindow({ headerDisabled: true, minWidth: 260, maxWidth: 280 });
+    } catch (err) {
+        console.warn('Map unavailable:', err.message);
+        if (mapEl) mapEl.innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted)">The map is unavailable right now. You can still find a Circle in the list.</div>';
+        // Still load the Circle cards so the list works without the map.
         refreshMapMarkers();
         return;
     }
 
-    leafletMap = L.map('hubMap', {
-        zoomControl:     true,
-        scrollWheelZoom: true,   // scrolling over the map zooms it
-    });
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        maxZoom: 18,
-    }).addTo(leafletMap);
-
-    // Leaflet caches the container size at map-creation time; since the map is
-    // created right as its parent section is switched from display:none to
-    // visible, that cached size can be stale (0 or a leftover value). invalidateSize()
-    // forces it to re-measure the real, current container before framing the view.
-    leafletMap.invalidateSize();
-    fitIndiaView(leafletMap, false);
-
-    leafletMap.on('zoomend', refreshHubMarkerIcons);
+    fitIndiaView();
+    gMap.addListener('zoom_changed', refreshHubMarkerIcons);
+    gMap.addListener('click', () => infoWindow.close());
     refreshMapMarkers();
 
-    // Re-measure and re-frame after the container has fully settled — a late
-    // layout shift could otherwise leave the initial framing sized against a
-    // stale (e.g. zero) container.
-    setTimeout(() => {
-        leafletMap.invalidateSize();
-        fitIndiaView(leafletMap, false);
-    }, 300);
+    // Re-frame once the container has fully settled (a late layout shift could
+    // otherwise frame India against a stale size).
+    setTimeout(fitIndiaView, 300);
 }
 
 // Zoomed out, a 38px pin covers kilometres of ground, so nearby circles sit on top of each
@@ -479,34 +504,25 @@ function initMap() {
 const PIN_FULL_ZOOM = 13;
 function hubDotSize(zoom) { return zoom <= 7 ? 12 : zoom <= 10 ? 14 : 16; }
 
-function createHubPinIcon(isSelected, isPending) {
+function createHubPinContent(isSelected, isPending) {
     const cls = isSelected ? ' selected-pin' : (isPending ? ' pending-pin' : '');
-    const zoom = leafletMap ? Math.round(leafletMap.getZoom()) : 5;
+    const zoom = gMap ? Math.round(gMap.getZoom()) : 5;
+    const el = document.createElement('div');
     if (!isSelected && zoom < PIN_FULL_ZOOM) {
         const size = hubDotSize(zoom);
-        return L.divIcon({
-            html: `<div class="hub-dot-hit"><div class="hub-dot${cls}" style="width:${size}px;height:${size}px"></div></div>`,
-            className: '',
-            iconSize:   [32, 32],
-            iconAnchor: [16, 16],
-            popupAnchor:[0, -10],
-        });
+        el.innerHTML = `<div class="hub-dot-hit"><div class="hub-dot${cls}" style="width:${size}px;height:${size}px"></div></div>`;
+    } else {
+        el.innerHTML = `<div class="hub-pin${cls}"><span class="hub-pin-inner">&#127968;</span></div>`;
     }
-    return L.divIcon({
-        html: `<div class="hub-pin${cls}"><span class="hub-pin-inner">&#127968;</span></div>`,
-        className: '',
-        iconSize:   [38, 38],
-        iconAnchor: [19, 38],
-        popupAnchor:[0, -42],
-    });
+    return el.firstElementChild;
 }
 
 // Re-style every marker for the current zoom and selection (dot or full pin, selected on top).
 function refreshHubMarkerIcons() {
     hubMarkers.forEach(m => {
         const selected = m._hubId === selectedHubId;
-        m.setIcon(createHubPinIcon(selected, m._isPending));
-        m.setZIndexOffset(selected ? 1000 : 0);
+        m.content = createHubPinContent(selected, m._isPending);
+        m.zIndex = selected ? 1000 : 0;
     });
 }
 
@@ -525,8 +541,7 @@ async function fetchHubs() {
 }
 
 async function refreshMapMarkers() {
-    if (!leafletMap) return;
-    hubMarkers.forEach(m => leafletMap.removeLayer(m));
+    hubMarkers.forEach(m => { m.map = null; });
     hubMarkers = [];
 
     // Only Approved circles are ever shown to participants — Pending and Rejected
@@ -563,12 +578,18 @@ async function refreshMapMarkers() {
         const lng    = coords[1] + Math.cos(angle) * radius;
 
         const isPending = hub.status === 'Pending';
-        const marker = L.marker([lat, lng], {
-            icon: createHubPinIcon(hub.id === selectedHubId, isPending),
+        const marker = gMap ? new AdvancedMarker({
+            map: gMap,
+            position: { lat, lng },
+            content: createHubPinContent(hub.id === selectedHubId, isPending),
+            gmpClickable: true,
+        }) : null;
+        if (!marker) return;
+        marker.addListener('click', () => {
+            infoWindow.setContent(buildHubPopupHTML(hub));
+            infoWindow.open({ map: gMap, anchor: marker });
+            highlightHubCard(hub.id);
         });
-        marker.addTo(leafletMap);
-        marker.bindPopup(buildHubPopupHTML(hub), { maxWidth: 280, minWidth: 260 });
-        marker.on('click', () => { highlightHubCard(hub.id); });
         marker._hubId    = hub.id;
         marker._isPending = isPending;
         hubMarkers.push(marker);
@@ -650,7 +671,7 @@ function filterHubs() {
     // If narrowed down by city/search, zoom there
     if (filteredHubs.length > 0 && (q || cityFilter)) {
         const coords = getHubCoords(filteredHubs[0]);
-        if (coords && leafletMap) leafletMap.flyTo(coords, 12, { duration: 1.2 });
+        flyToCoords(coords, 12);
     }
 }
 
@@ -732,7 +753,7 @@ function highlightHubOnMap(hubId) {
     refreshHubMarkerIcons();
     renderHubCards(filteredHubs);
     const coords = getHubCoords(hub);
-    if (coords && leafletMap) leafletMap.flyTo(coords, 14, { duration: 1 });
+    flyToCoords(coords, 14);
 }
 
 // Called from map marker click — highlight card and pan, no form
@@ -774,7 +795,7 @@ function selectHubById(hubId) {
 
     // Pan map to hub
     const coords = getHubCoords(hub);
-    if (coords && leafletMap) leafletMap.flyTo(coords, 14, { duration: 1 });
+    flyToCoords(coords, 14);
 }
 
 function deselectHub() {
@@ -785,7 +806,7 @@ function deselectHub() {
 }
 
 function resetMapView() {
-    if (leafletMap) fitIndiaView(leafletMap, true);
+    fitIndiaView();
     const searchEl = document.getElementById('hubCitySearch');
     if (searchEl) searchEl.value = '';
     const cityFilterEl = document.getElementById('hubCityFilter');
@@ -820,7 +841,7 @@ function findNearMe() {
     navigator.geolocation.getCurrentPosition(
         pos => {
             const { latitude, longitude } = pos.coords;
-            if (leafletMap) leafletMap.flyTo([latitude, longitude], 12, { duration: 1.5 });
+            flyToCoords([latitude, longitude], 12);
 
             // Compute distance to every hub and refresh the list, nearest first —
             // mirrors the live-update behaviour of the city/area search box.
@@ -1057,6 +1078,6 @@ function resetParticipantForm() {
     updateParticipantSubmitGate();
     selectedHubId = null;
     document.getElementById('regFormPanel')?.classList.add('hidden');
-    if (leafletMap) refreshHubMarkerIcons();
+    if (gMap) refreshHubMarkerIcons();
     renderHubCards(filteredHubs);
 }
