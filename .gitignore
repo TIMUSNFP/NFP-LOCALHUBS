@@ -14,3 +14,6 @@ NFP Members data/
 
 # Node dependencies (Vercel installs these from package.json — never commit)
 node_modules/
+
+# Promo video workspace: never commit renders or captures, never deploy
+video/

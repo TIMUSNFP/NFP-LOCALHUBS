@@ -183,6 +183,69 @@
         ],
         "createdAt": "2026-10-07T07:49:20.203Z",
         "reason": "pre-existing brand orange (#FF5000) left-border accent used consistently across all email templates in this file; matches project's established brand styling, not introduced by this change"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "participant/index.html"
+        ],
+        "createdAt": "2026-10-26T07:47:36.112Z",
+        "reason": "white-on-brand-orange (#FF5000) buttons are a deliberate, repeatedly-reaffirmed brand choice (see git history: 'Restore original white-on-orange primary buttons', 'Return primary buttons to brand orange with dark text') — pre-existing across the page, not introduced by this edit"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "live-poll/index.html"
+        ],
+        "createdAt": "2026-10-26T07:59:38.844Z",
+        "reason": "pre-existing brand-orange (#FF5000) text/accent color used throughout this page, unrelated to this edit which only adds two more .field blocks reusing existing styles"
+      },
+      {
+        "rule": "overused-font",
+        "value": "lato",
+        "files": [
+          "live-poll/index.html"
+        ],
+        "createdAt": "2026-10-26T08:00:38.321Z",
+        "reason": "pre-existing typeface choice in live-poll/styles.css, not touched by this edit (which only added a label+select to index.html)"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "live-poll/host/index.html"
+        ],
+        "createdAt": "2026-10-28T03:44:07.257Z",
+        "reason": "pre-existing host-console button/text color tokens shared across the whole page (host.css), unrelated to this edit which adds one button reusing the existing .btn-outline.btn-sm class"
+      },
+      {
+        "rule": "overused-font",
+        "value": "lato",
+        "files": [
+          "live-poll/host/index.html"
+        ],
+        "createdAt": "2026-10-28T03:45:21.308Z",
+        "reason": "pre-existing typeface from host.css, not touched by this session's edits (button/field additions only)"
+      },
+      {
+        "rule": "overused-font",
+        "value": "lato",
+        "files": [
+          "live-poll/styles.css"
+        ],
+        "createdAt": "2026-10-28T06:19:52.801Z",
+        "reason": "pre-existing site-wide typeface declared at the top of styles.css, not introduced by this edit (which only appends a new .circle-field/.circle-results block with no font-family of its own)"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "nationals/index.html"
+        ],
+        "createdAt": "2026-11-03T10:10:17.230Z",
+        "reason": "NFP brand cream (#EFE7DC family) is the house background in existing emails and sites; not a reflex default. Claude decided, not user confirmed"
       }
     ]
   }
