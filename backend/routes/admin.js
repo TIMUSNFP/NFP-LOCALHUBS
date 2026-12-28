@@ -186,11 +186,11 @@ router.patch('/hubs/:id/status', async (req, res) => {
     }
   }
 
-  // Fire approval/rejection email — non-blocking, errors are swallowed in mailer.
+  // Fire approval/rejection email — awaited so Vercel does not freeze the function mid-send; errors are swallowed in mailer.
   // Resetting back to Pending is silent (no email) — it's an internal correction,
   // not a decision the applicant needs to hear about.
-  if (status === 'Approved') sendHubApproved(updated);
-  else if (status === 'Rejected') sendHubRejected(updated);
+  if (status === 'Approved') await sendHubApproved(updated);
+  else if (status === 'Rejected') await sendHubRejected(updated);
 
   res.json(hubRowToJson(updated));
 });
@@ -420,12 +420,12 @@ router.patch('/participants/:id/status', async (req, res) => {
     ));
   }
 
-  // Fire confirmation/cancellation email — non-blocking, errors are swallowed in mailer.
+  // Fire confirmation/cancellation email — awaited so Vercel does not freeze the function mid-send; errors are swallowed in mailer.
   // Resetting back to Pending is silent (no email) — same convention as hubs.
   if (status === 'Confirmed' || status === 'Cancelled') {
     const hub = await db.get('SELECT * FROM hubs WHERE id = $1', [updated.hub_id]);
-    if (status === 'Confirmed') sendParticipantConfirmed(updated, hub);
-    else sendParticipantCancelled(updated, hub);
+    if (status === 'Confirmed') await sendParticipantConfirmed(updated, hub);
+    else await sendParticipantCancelled(updated, hub);
   }
 
   res.json(participantRowToJson(updated));
@@ -514,10 +514,10 @@ router.post('/participants/transfer', async (req, res) => {
     : [];
   const oldHubById = new Map(oldHubs.map((h) => [h.id, h]));
 
-  // Fire transfer emails — non-blocking, errors are swallowed in mailer.
-  updatedParticipants.forEach((p) => {
-    sendParticipantTransferred(p, oldHubById.get(oldHubIdByParticipantId.get(p.id)), newHub);
-  });
+  // Fire transfer emails — awaited so Vercel does not freeze the function mid-send; errors are swallowed in mailer.
+  await Promise.all(updatedParticipants.map((p) =>
+    sendParticipantTransferred(p, oldHubById.get(oldHubIdByParticipantId.get(p.id)), newHub)
+  ));
 
   res.json({ transferred, skipped, newHub: hubRowToJson(newHub) });
 });
@@ -573,7 +573,7 @@ router.post('/hubs/:id/combine', async (req, res) => {
       [targetHubId, movedParticipantIds]
     ));
   }
-  // Fire notification emails — non-blocking, errors are swallowed in mailer.
+  // Fire notification emails — awaited so Vercel does not freeze the function mid-send; errors are swallowed in mailer.
   movedParticipants.forEach((p) => sendParticipantCircleCombined(p, closingHub, survivingHub));
 
   const now = new Date().toISOString();
@@ -588,9 +588,9 @@ router.post('/hubs/:id/combine', async (req, res) => {
   );
 
   // Let the closing circle's own Leader know — non-blocking, same as above.
-  sendHubLeaderCircleMerged(closingHub, survivingHub, movedParticipantIds.length);
+  await sendHubLeaderCircleMerged(closingHub, survivingHub, movedParticipantIds.length);
   // ...and the leader whose circle stays open, who would otherwise hear nothing.
-  sendHubLeaderCircleMergedSurvivor(survivingHub, closingHub, movedParticipantIds.length);
+  await sendHubLeaderCircleMergedSurvivor(survivingHub, closingHub, movedParticipantIds.length);
 
   res.json({
     movedParticipants: movedParticipantIds.length,
@@ -639,7 +639,7 @@ router.post('/hubs/:id/revert-merge', async (req, res) => {
     ));
   }
   const restoredCount = restoredParticipants.length;
-  // Fire notification emails — non-blocking, errors are swallowed in mailer.
+  // Fire notification emails — awaited so Vercel does not freeze the function mid-send; errors are swallowed in mailer.
   if (survivingHub) {
     restoredParticipants.forEach((p) => sendParticipantCircleMergeReverted(p, survivingHub, closingHub));
   }
@@ -651,7 +651,7 @@ router.post('/hubs/:id/revert-merge', async (req, res) => {
   );
   await db.run(`UPDATE hub_merges SET reverted_at = $1 WHERE id = $2`, [now, merge.id]);
 
-  if (survivingHub) sendHubLeaderCircleMergeReverted(closingHub, survivingHub, restoredCount);
+  if (survivingHub) await sendHubLeaderCircleMergeReverted(closingHub, survivingHub, restoredCount);
 
   res.json({
     restoredParticipants: restoredCount,
@@ -717,7 +717,7 @@ router.post('/hubs/:id/move-to-next-edition', async (req, res) => {
     // NEW hub row (not the source) so the email shows the new edition's own
     // date/theme, not the one they're leaving. Non-blocking, errors are
     // swallowed in mailer, same as every other admin action here.
-    sendHubCarriedToNextEdition(newHub);
+    await sendHubCarriedToNextEdition(newHub);
 
     res.json({
       sourceHub: hubRowToJson(updatedSourceHub),
