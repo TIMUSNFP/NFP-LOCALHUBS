@@ -12,46 +12,6 @@
 // backend on another port, set this to e.g. 'http://localhost:4000'.
 const API_BASE = '';
 
-// ═══════════════════ HERO MAP — CITY PIN POSITIONS (LOCKED — do not edit) ═══
-// x/y are % position on Images/MapChart_Map.png. These were computed via an
-// affine fit from each city's real lat/lng to the map's own pixel geometry
-// (anchored on Kanyakumari, the Kutch/Gujarat western tip, and the Arunachal
-// Pradesh eastern tip), then manually reviewed and confirmed correct in
-// map-pin-tool.html. This array is final — do not hand-edit or re-eyeball
-// individual pins. If the map image itself is ever replaced, recalibrate via
-// map-pin-tool.html (open it, click/drag pins, paste the generated array
-// back in here) rather than nudging numbers directly.
-const HUB_CITIES = [
-    { name:'Chandigarh', x:30.57, y:24.41, delay:1.6, lg:false, lbl:'right' },
-    { name:'Delhi NCR', x:31.93, y:30.24, delay:0, lg:true, lbl:'right' },
-    { name:'Jaipur', x:27.14, y:35.00, delay:0.5, lg:false, lbl:'left' },
-    { name:'Lucknow', x:44.33, y:34.96, delay:0.9, lg:false, lbl:'right' },
-    { name:'Ahmedabad', x:16.30, y:45.88, delay:0.3, lg:false, lbl:'left' },
-    { name:'Bhopal', x:32.44, y:45.01, delay:1.8, lg:false, lbl:'right' },
-    { name:'Kolkata', x:68.91, y:46.43, delay:0.8, lg:true, lbl:'left' },
-    { name:'Nagpur', x:37.95, y:50.77, delay:1.2, lg:false, lbl:'right' },
-    { name:'Mumbai', x:17.19, y:56.76, delay:0.4, lg:true, lbl:'left' },
-    { name:'Pune', x:20.43, y:58.25, delay:0.7, lg:false, lbl:'right' },
-    { name:'Hyderabad', x:35.82, y:61.18, delay:1, lg:true, lbl:'left' },
-    { name:'Vizag', x:51.60, y:60.14, delay:2, lg:false, lbl:'left' },
-    { name:'Bengaluru', x:32.71, y:73.40, delay:0.6, lg:true, lbl:'left' },
-    { name:'Chennai', x:41.63, y:72.97, delay:0.2, lg:true, lbl:'right' },
-    { name:'Kochi', x:28.19, y:81.85, delay:1.4, lg:false, lbl:'left' },
-];
-
-function renderHeroMapPins() {
-    const container = document.getElementById('heroMapPins');
-    if (!container) return;
-    container.innerHTML = HUB_CITIES.map(c => {
-        const dot = c.lg ? 'map-pin-dot map-pin-dot--lg' : 'map-pin-dot';
-        return `<div class="map-pin" style="left:${c.x}%;top:${c.y}%">` +
-               `<div class="map-pin-pulse" style="animation-delay:${c.delay}s"></div>` +
-               `<div class="${dot}"></div>` +
-               `<span class="map-pin-label lbl-${c.lbl}">${c.name}</span>` +
-               `</div>`;
-    }).join('');
-}
-
 // ═══════════════════ STATE ═══════════════════
 let pendingAction = null;
 
@@ -88,6 +48,25 @@ async function applyScheduleCopy() {
         setAll('.lh-next-circle-title', el => { el.textContent = `The Next NFP Circle is on ${p0.d} ${LONG[p0.m]} ${p0.y}`; });
         setAll('.rcs-pill', el => { el.textContent = `${p0.d} ${MON[p0.m].toUpperCase()} ${p0.y}`; });
         setAll('.js-next-long', el => { el.textContent = `${ord(p0.d)} ${LONG[p0.m]} ${p0.y}`; });
+        // Threshold hooks: the date is split so it can be set at three different sizes.
+        const WD = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+        setAll('.js-next-day',     el => { el.textContent = String(p0.d); });
+        setAll('.js-next-mon',     el => { el.textContent = MON[p0.m]; });
+        setAll('.js-next-year',    el => { el.textContent = String(p0.y); });
+        setAll('.js-next-weekday', el => { el.textContent = WD[new Date(Date.UTC(p0.y, p0.m, p0.d)).getUTCDay()]; });
+        setAll('.js-schedule-list', el => { el.textContent = list; });
+        // The threshold rail names each date in the admin's schedule, marking the next one.
+        [1, 2, 3].forEach(i => {
+            const iso = dates[i - 1];
+            document.querySelectorAll(`.js-rail-${i}`).forEach(el => {
+                if (!iso) { el.remove(); return; }
+                const q = part(iso);
+                const label = `${q.d} ${MON[q.m]} ${q.y}`;
+                el.innerHTML = i === 1
+                    ? `<b>${escHtml(label)}</b><i>next</i>`
+                    : escHtml(label);
+            });
+        });
     } catch (e) { /* keep the copy already in the page */ }
 }
 
@@ -95,9 +74,10 @@ document.addEventListener('DOMContentLoaded', () => {
     applyScheduleCopy();
     handleNavbarScroll();
     bindMobileInputs();
-    renderHeroMapPins();
     loadParticipantFormState();
     initEditionCarousel();
+    initThreshold();
+    initPhotoGrid();
 });
 
 // ═══════════════════ LAST EDITION PHOTO CAROUSEL + LIGHTBOX ═══════════════════
@@ -140,7 +120,7 @@ function openEditionLightbox(imgEl) {
     if (!lightbox || !lightboxImg || !imgEl) return;
     lightboxImg.src = imgEl.src;
     lightboxImg.alt = imgEl.alt || '';
-    lightbox.classList.add('active');
+    lightbox.hidden = false;
     document.body.style.overflow = 'hidden';
 }
 
@@ -148,7 +128,7 @@ function closeEditionLightbox(event) {
     if (event && event.target && event.target.id === 'editionLightboxImg') return;
     const lightbox = document.getElementById('editionLightbox');
     if (!lightbox) return;
-    lightbox.classList.remove('active');
+    lightbox.hidden = true;
     document.body.style.overflow = '';
 }
 
@@ -227,9 +207,9 @@ async function fetchPublicParticipants() {
 
 function participantStatusBadge(status) {
     if (status === 'Confirmed') {
-        return '<span class="status-badge status-approved">Approved</span>';
+        return '<span class="rstat rstat-ok">Approved</span>';
     }
-    return '<span class="status-badge status-pending">Awaiting Approval</span>';
+    return '<span class="rstat rstat-wait">Awaiting approval</span>';
 }
 
 function formatMembershipType(value) {
@@ -240,7 +220,7 @@ function renderParticipantsTable(rows, emptyMessage) {
     const tbody = document.getElementById('participantsTableBody');
     if (!tbody) return;
     if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="ptable-msg">${escapeHtml(emptyMessage || 'No participants registered yet.')}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="roster-msg">${escapeHtml(emptyMessage || 'Nobody has registered for this edition yet.')}</td></tr>`;
         return;
     }
     tbody.innerHTML = rows.map((r, i) => `
@@ -249,7 +229,7 @@ function renderParticipantsTable(rows, emptyMessage) {
             <td>${escapeHtml(r.fullName)}</td>
             <td>${escapeHtml(r.city)}</td>
             <td>${escapeHtml(r.circleName)}</td>
-            <td class="ptable-nowrap">${escapeHtml(formatMembershipType(r.membership))}</td>
+            <td>${escapeHtml(formatMembershipType(r.membership))}</td>
             <td>${participantStatusBadge(r.status)}</td>
         </tr>
     `).join('');
@@ -838,7 +818,7 @@ function loadLeaflet() {
 
 function ensureCityEls() {
     if (cityEls) return cityEls;
-    const col = document.querySelector('.pb-map-col');
+    const col = document.querySelector('.find-map-col');
     const box = document.createElement('div');
     box.className = 'hub-city-map';
     const bar = document.createElement('div');
@@ -998,7 +978,7 @@ function populateHubCityFilter(hubs) {
     if (!el) return;
     const current = el.value;
     const cities = [...new Set(hubs.map(h => h.city).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-    el.innerHTML = '<option value="">All Cities</option>' +
+    el.innerHTML = '<option value="">All cities</option>' +
         cities.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join('');
     if (cities.includes(current)) el.value = current;
 }
@@ -1056,53 +1036,58 @@ function capacityOrder(cap) {
 
 // renderHubCards optionally shows a distance badge per hub when hub.distanceKm is present.
 function renderHubCards(hubs) {
-    const el       = document.getElementById('hubCardsList');
+    const el        = document.getElementById('hubCardsList');
     const countPill = document.getElementById('hubCountPill');
     if (!el) return;
     if (countPill) countPill.textContent = hubs.length;
+
     if (!hubs.length) {
-        const hasActiveFilter = document.getElementById('hubCitySearch')?.value ||
+        const filtered = document.getElementById('hubCitySearch')?.value ||
             document.getElementById('hubCityFilter')?.value ||
             document.getElementById('hubAvailabilityFilter')?.value;
-        el.innerHTML = `<div class="no-hubs-msg"><p>No approved Circles found${hasActiveFilter ? ' for this filter' : ' yet'}. Check back soon!</p></div>`;
+        el.innerHTML = filtered
+            ? `<p class="find-empty">No Circle matches that. Clear the filters to see every open Circle, or
+               <a class="linkish" href="../circle-leaders/">open one in your own city</a>.</p>`
+            : `<p class="find-empty">No Circle is open yet for this edition. Hosts are still being confirmed -
+               check back, or <a class="linkish" href="../circle-leaders/">open the first one in your city</a>.</p>`;
         return;
     }
+
     el.innerHTML = hubs.map(hub => {
-        const isPending  = hub.status === 'Pending';
-        const isSelected = hub.id === selectedHubId;
+        const isPending   = hub.status === 'Pending';
+        const isSelected  = hub.id === selectedHubId;
         const hasDistance = typeof hub.distanceKm === 'number';
         const { isFull, spotsLabel } = getHubSpotsInfo(hub);
-        const badgeText = isPending ? 'Opening Soon' : isFull ? 'Full' : 'Open';
-        const badgeStyle = isFull && !isPending ? ' style="background:#ef4444;color:#fff"' : '';
+        const tagClass = isPending ? 'circ-tag-soon' : isFull ? 'circ-tag-full' : 'circ-tag-open';
+        const tagText  = isPending ? 'Opening soon'  : isFull ? 'Full'          : 'Seats left';
+        const id = escHtml(hub.id);
         return `
-        <div class="hub-card-item${isSelected ? ' selected' : ''}${isPending ? ' pending-hub' : ''}"
-             id="hubcard-${escHtml(hub.id)}"
-             onclick="${isPending || isFull ? '' : `highlightHubOnMap('${escHtml(hub.id)}')`}">
-            <div class="hci-top">
+        <article class="circ${isSelected ? ' selected' : ''}" id="hubcard-${id}">
+            <div class="circ-top">
                 <div>
-                    <div class="hci-name">${circleName(hub)}</div>
-                    <div class="hci-city">${formatHubAddress(hub)}</div>
+                    <h4 class="circ-name">${isPending || isFull
+                        ? circleName(hub)
+                        : `<button type="button" class="circ-pick" onclick="highlightHubOnMap('${id}')">${circleName(hub)}</button>`}</h4>
+                    <p class="circ-where">${formatHubAddress(hub)}</p>
                 </div>
-                <span class="hci-badge${isPending ? ' hci-badge-pending' : ''}"${badgeStyle}>
-                    ${escHtml(badgeText)}
-                </span>
+                <span class="circ-tag ${tagClass}">${escHtml(tagText)}</span>
             </div>
-            <div class="hci-details">
-                <span class="hci-tag">${escHtml(hub.venueType)}</span>
-                <span class="hci-tag">${escHtml(spotsLabel)}</span>
-                <span class="hci-tag">${escHtml(hub.membership)}</span>
-                ${hasDistance ? `<span class="hci-tag hci-distance-tag">${hub.distanceKm.toFixed(1)} km away</span>` : ''}
-            </div>
-            <a class="hci-maplink" href="${googleMapsUrl(hub)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open in Google Maps &#8599;</a>
+            <p class="circ-meta">
+                <span>${escHtml(hub.venueType)}</span>
+                <span>${escHtml(spotsLabel)}</span>
+                <span>${escHtml(hub.membership)}</span>
+                ${hasDistance ? `<span>${hub.distanceKm.toFixed(1)} km away</span>` : ''}
+            </p>
             ${isPending
-                ? '<div class="hci-pending-note">Awaiting NFP approval — check back soon</div>'
+                ? '<p class="circ-note">Awaiting NetworkFP approval - check back soon.</p>'
                 : isFull
-                    ? '<div class="hci-pending-note" style="color:#ef4444">This Circle is fully booked.</div>'
-                    : `<button class="hci-btn" onclick="event.stopPropagation(); selectHubById('${escHtml(hub.id)}')">
-                        Join This Circle &rarr;
-                       </button>`
+                    ? '<p class="circ-note circ-note-full">Fully booked. Every seat is taken.</p>'
+                    : `<div class="circ-acts">
+                        <button class="btn" type="button" onclick="selectHubById('${id}')"><span>Join this Circle</span></button>
+                        <a class="circ-map linkish" href="${googleMapsUrl(hub)}" target="_blank" rel="noopener">See it on Google Maps</a>
+                       </div>`
             }
-        </div>`;
+        </article>`;
     }).join('');
 }
 
@@ -1139,15 +1124,9 @@ function selectHubById(hubId) {
 
     if (hubCard) {
         hubCard.innerHTML = `
-            <div class="shc-label">You're registering at</div>
-            <div class="shc-name">${circleName(hub)}</div>
-            <div class="shc-detail">${formatHubAddress(hub)} &mdash; ${escHtml(hub.venueType)}</div>
-            <div class="shc-tags">
-                <span class="shc-tag">${escHtml(hub.capacity)}</span>
-                <span class="shc-tag">${escHtml(hub.membership)}</span>
-                ${hub.hostedBefore === 'Yes' ? '<span class="shc-tag">Experienced Host</span>' : ''}
-            </div>
-            <button class="shc-change" onclick="deselectHub()">↩ Change Circle</button>
+            <strong>${circleName(hub)}</strong>
+            ${formatHubAddress(hub)} &middot; ${escHtml(hub.venueType)} &middot; ${escHtml(hub.capacity)}
+            <div class="circ-acts"><button type="button" class="linkish" onclick="deselectHub()">Choose a different Circle</button></div>
         `;
     }
 
@@ -1413,21 +1392,23 @@ function showParticipantSuccess(p) {
     const el = document.getElementById('pSuccessDetails');
     if (el) {
         el.innerHTML = `
-            <div class="sd-row"><span class="sd-label">Participant ID</span><span class="sd-value sd-reg-id">${escHtml(p.id)}</span></div>
-            <div class="sd-row"><span class="sd-label">Your Name</span><span class="sd-value">${escHtml(p.fullName)}</span></div>
-            <div class="sd-row"><span class="sd-label">Circle Host</span><span class="sd-value">${escHtml(p.hubLeader)}</span></div>
-            <div class="sd-row"><span class="sd-label">Circle Location</span><span class="sd-value">${escHtml(p.hubArea)}, ${escHtml(p.hubCity)}</span></div>
-            <div class="sd-row"><span class="sd-label">Venue Type</span><span class="sd-value">${escHtml(p.hubVenue)}</span></div>
-            <div class="sd-row"><span class="sd-label">Registered On</span><span class="sd-value">${formatDate(p.registeredAt || Date.now())}</span></div>
-            <div class="sd-row"><span class="sd-label">Status</span><span class="sd-value"><span class="badge badge-approved">Confirmed</span></span></div>
+            <div><span>Registration ID</span><span>${escHtml(p.id)}</span></div>
+            <div><span>Name</span><span>${escHtml(p.fullName)}</span></div>
+            <div><span>Host</span><span>${escHtml(p.hubLeader)}</span></div>
+            <div><span>Where</span><span>${escHtml(p.hubArea)}, ${escHtml(p.hubCity)}</span></div>
+            <div><span>Venue</span><span>${escHtml(p.hubVenue)}</span></div>
+            <div><span>Registered on</span><span>${formatDate(p.registeredAt || Date.now())}</span></div>
+            <div><span>Status</span><span>${participantStatusBadge(p.status)}</span></div>
         `;
     }
-    document.getElementById('participantSuccessOverlay').classList.add('visible');
-    showToast('You are successfully registered at this Circle!', 'success');
+    const ov = document.getElementById('participantSuccessOverlay');
+    ov.hidden = false;
+    ov.querySelector('.btn')?.focus();
+    showToast('Registration received. We will email you once it is approved.', 'success');
 }
 
 function closeParticipantSuccessModal() {
-    document.getElementById('participantSuccessOverlay').classList.remove('visible');
+    document.getElementById('participantSuccessOverlay').hidden = true;
 }
 
 function resetParticipantForm() {
@@ -1444,4 +1425,144 @@ function resetParticipantForm() {
     document.getElementById('regFormPanel')?.classList.add('hidden');
     refreshHubMarkerIcons();
     renderHubCards(filteredHubs);
+}
+
+
+/* ══════════════════ THE THRESHOLD: "is there a Circle in my city?" ══════════════════
+   Answers the visitor's first question in one step, without leaving the page and
+   without a new API: it reuses GET /api/hubs?status=Approved,Pending, the same call
+   the map already makes. With JavaScript off, the section carries a <noscript> that
+   names an email address instead, and every other word on the page still reads.      */
+
+let thresholdHubs = null;
+
+async function initThreshold() {
+    const form = document.getElementById('cityForm');
+    if (!form) return;
+    form.addEventListener('submit', (e) => { e.preventDefault(); answerCity(); });
+
+    try {
+        const res = await fetch(`${API_BASE}/api/hubs?status=Approved,Pending`);
+        if (!res.ok) return;
+        thresholdHubs = await res.json();
+        showThresholdTally();
+        const list = document.getElementById('cityOptions');
+        if (list) {
+            const cities = [...new Set(thresholdHubs.map(h => h.city).filter(Boolean))]
+                .sort((a, b) => a.localeCompare(b));
+            list.innerHTML = cities.map(c => `<option value="${escHtml(c)}"></option>`).join('');
+        }
+    } catch (e) { /* the field still submits; answerCity reports the outage honestly */ }
+}
+
+function answerCity() {
+    const box = document.getElementById('cityAnswer');
+    const input = document.getElementById('cityInput');
+    if (!box || !input) return;
+    const q = input.value.trim();
+
+    if (!q) {
+        box.dataset.state = 'idle';
+        box.innerHTML = '<p class="ans-idle">Type the city you work in, then press the button.</p>';
+        input.focus();
+        return;
+    }
+    if (thresholdHubs === null) {
+        box.dataset.state = 'error';
+        box.innerHTML = `<div class="ans-none"><h3 class="ans-hd">We could not load the Circle list</h3>
+            <p class="ans-sub">Please try again in a moment, or email
+            <a href="mailto:circles@networkfp.com?subject=${encodeURIComponent('NFP Circle in ' + q)}">circles@networkfp.com</a>
+            and name your city.</p></div>`;
+        return;
+    }
+
+    const needle = q.toLowerCase();
+    const hits = thresholdHubs.filter(h =>
+        (h.city || '').toLowerCase().includes(needle) ||
+        (h.area || '').toLowerCase().includes(needle));
+    const open = hits.filter(h => h.status === 'Approved' && !getHubSpotsInfo(h).isFull);
+    const soon = hits.filter(h => h.status === 'Pending');
+    const full = hits.filter(h => h.status === 'Approved' && getHubSpotsInfo(h).isFull);
+    const city = escHtml(q);
+
+    box.dataset.state = 'answered';
+
+    if (!hits.length) {
+        box.innerHTML = `
+          <div class="ans-none">
+            <h3 class="ans-hd">No Circle in <em>${city}</em> yet.</h3>
+            <p class="ans-sub">That is a gap, not a no. A Circle starts when a member opens a room,
+               so the fastest way to get one in ${city} is to tell us, or to host it yourself.</p>
+            <div class="circ-acts">
+              <a class="btn" href="mailto:circles@networkfp.com?subject=${encodeURIComponent('Please start an NFP Circle in ' + q)}&amp;body=${encodeURIComponent('I am a Personal Finance Professional in ' + q + ' and I would come to an NFP Circle there.')}"><span>Tell us about ${city}</span></a>
+              <a class="circ-map linkish" href="../circle-leaders/">Or host the first one in ${city}</a>
+            </div>
+            <p class="ans-more">You can still <button type="button" class="linkish" onclick="showSection('participantReg')">look at every open Circle</button> - one may be close enough to travel to.</p>
+          </div>`;
+        return;
+    }
+
+    const rows = [...open, ...soon, ...full].slice(0, 4).map(h => {
+        const { isFull, spotsLabel } = getHubSpotsInfo(h);
+        const state = h.status === 'Pending' ? 'Opening soon' : isFull ? 'Full' : spotsLabel;
+        const act = (h.status === 'Approved' && !isFull)
+            ? `<button class="btn" type="button" onclick="showSection('participantReg'); selectHubById('${escHtml(h.id)}')"><span>Join this Circle</span></button>`
+            : `<span class="circ-tag ${h.status === 'Pending' ? 'circ-tag-soon' : 'circ-tag-full'}">${escHtml(state)}</span>`;
+        return `<div class="ans-row">
+            <div><p class="ans-row-m">${circleName(h)}</p>
+                 <p class="ans-row-s">${formatHubAddress(h)} &middot; ${escHtml(h.venueType)} &middot; ${escHtml(state)}</p></div>
+            <div>${act}</div></div>`;
+    }).join('');
+
+    const n = open.length;
+    const head = n
+        ? `${n} Circle${n === 1 ? '' : 's'} near <em>${city}</em> ${n === 1 ? 'has' : 'have'} seats left.`
+        : `Circles exist near <em>${city}</em>, but none has a free seat right now.`;
+
+    box.innerHTML = `
+      <h3 class="ans-hd">${head}</h3>
+      <p class="ans-sub">${n
+        ? 'Your host confirms the seat after you register. You will get an email either way.'
+        : 'Hosts sometimes free up seats, and new Circles open before the date. It is worth checking back.'}</p>
+      <div class="ans-rows">${rows}</div>
+      ${hits.length > 4 ? `<p class="ans-more"><button type="button" class="linkish" onclick="showSection('participantReg')">See all ${hits.length} near ${city}</button></p>` : ''}`;
+}
+
+/* ══════════════════ PHOTO GRID ══════════════════
+   Six photographs load with the page; the rest only when asked for. Each one carries
+   its own width and height, so nothing on the page moves as they arrive.            */
+function initPhotoGrid() {
+    const grid = document.getElementById('editionTrack');
+    const more = document.getElementById('phMore');
+    if (!grid || !more) return;
+    const hidden = [...grid.querySelectorAll('img[hidden]')];
+    if (!hidden.length) { more.closest('.ph-more')?.remove(); return; }
+    more.textContent = `Show ${hidden.length} more photographs`;
+    more.addEventListener('click', () => {
+        hidden.forEach(img => { img.hidden = false; });
+        more.closest('.ph-more')?.remove();
+        hidden[0]?.focus?.();
+    });
+}
+
+function openLightboxFrom(btn) {
+    openEditionLightbox(btn.querySelector('img') || btn);
+}
+
+
+/* The idle line under the sill reports what is actually open right now - never a
+   rounded-up marketing number. With one Circle it says one. */
+function showThresholdTally() {
+    const box = document.getElementById('cityAnswer');
+    if (!box || box.dataset.state !== 'idle' || !Array.isArray(thresholdHubs)) return;
+    const open = thresholdHubs.filter(h => h.status === 'Approved' && !getHubSpotsInfo(h).isFull);
+    const cities = new Set(open.map(h => (h.city || '').trim()).filter(Boolean));
+    const line = open.length
+        ? `<b>${open.length} Circle${open.length === 1 ? '' : 's'} with seats left`
+          + `, across ${cities.size} ${cities.size === 1 ? 'city' : 'cities'}.</b> `
+          + 'Type your city above to see whether one of them is yours.'
+        : '<b>No Circle has open seats yet for this edition.</b> '
+          + 'Type your city above and we will tell you the moment that changes - '
+          + 'or you can open the first one yourself.';
+    box.innerHTML = `<p class="ans-idle">${line}</p>`;
 }

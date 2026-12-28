@@ -17,3 +17,7 @@ node_modules/
 
 # Promo video workspace: never commit renders or captures, never deploy
 video/
+
+# Design-tool scratch output (screenshots, review captures) - never deployed
+.taste-skill/
+.impeccable/review/
