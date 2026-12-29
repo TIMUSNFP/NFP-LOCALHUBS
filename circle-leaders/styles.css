@@ -155,7 +155,7 @@ strong,b{font-weight:500;color:var(--dark)}
 .page.active{display:block}
 section[id],header[id]{scroll-margin-top:calc(var(--nav-height) + 12px)}
 
-/* ══════════════════ SECTION 1 - HERO ══════════════════ */
+/* ══════════════════ HERO ══════════════════ */
 .lh-hero{background:var(--hero-cream);overflow:hidden}
 .lh-hero-inner{max-width:var(--shell);margin:0 auto;padding:clamp(38px,5vw,64px) var(--gut) clamp(42px,5vw,70px);
   display:grid;grid-template-columns:1.06fr .94fr;gap:clamp(28px,4vw,60px);align-items:center}
@@ -220,7 +220,7 @@ section[id],header[id]{scroll-margin-top:calc(var(--nav-height) + 12px)}
 .lh-section-header{max-width:66ch;margin-bottom:clamp(34px,4vw,52px)}
 .lh-section-sub{font-size:18px;color:var(--muted);margin-top:16px}
 
-/* ══════════════════ SECTION 2 - WHAT ARE NFP CIRCLES? ══════════════════ */
+/* ══════════════════ WHAT ARE NFP CIRCLES? ══════════════════ */
 .lh-what-section{padding-block:var(--rhythm);background:var(--white)}
 .lh-what-steps{display:grid;grid-template-columns:1fr 1fr;
   column-gap:clamp(28px,4vw,64px);row-gap:clamp(26px,3vw,40px)}
@@ -252,7 +252,7 @@ section[id],header[id]{scroll-margin-top:calc(var(--nav-height) + 12px)}
 .lh-what-note{margin-top:clamp(34px,4vw,52px);padding-top:22px;
   border-top:1px solid var(--border);font-size:16px;color:var(--muted);max-width:76ch}
 
-/* ══════════════════ SECTION 3 - WHY NFP CIRCLES? ══════════════════ */
+/* ══════════════════ WHY NFP CIRCLES? ══════════════════ */
 .lh-why-section{padding-block:var(--rhythm);background:var(--brand-cream)}
 .lh-why-layout{display:grid;grid-template-columns:1.12fr .88fr;
   gap:clamp(32px,4.5vw,72px);align-items:stretch}
@@ -279,8 +279,10 @@ section[id],header[id]{scroll-margin-top:calc(var(--nav-height) + 12px)}
   .lh-quote-block{flex:0 0 auto}
 }
 
-/* ══════════════════ SECTION 3B - WHO CAN JOIN? ══════════════════ */
-.lh-for-section{padding-block:var(--rhythm);background:var(--white)}
+/* ══════════════════ WHO CAN JOIN? ══════════════════ */
+/* Who Can Join? sits between two sections it must not merge into: What Are
+   NFP Circles? above is white, How to Get Started below is paper. */
+.lh-for-section{padding-block:var(--rhythm);background:var(--brand-cream)}
 .lh-for-layout{display:grid;grid-template-columns:1.04fr .96fr;
   gap:clamp(32px,4.5vw,72px);align-items:start}
 .lh-for-copy{min-width:0}
@@ -293,13 +295,14 @@ section[id],header[id]{scroll-margin-top:calc(var(--nav-height) + 12px)}
 .lh-for-mark{width:44px;height:44px;object-fit:contain;flex:0 0 auto}
 .lh-for-route dd{font-size:16px;color:var(--muted);max-width:52ch}
 .lh-for-note{margin-top:18px;font-size:16px;color:var(--muted);max-width:60ch}
-.lh-for-ask{background:var(--brand-cream);padding:clamp(24px,3vw,38px);border-radius:4px;min-width:0}
+/* White, because the band around it is now cream. */
+.lh-for-ask{background:var(--white);padding:clamp(24px,3vw,38px);border-radius:4px;min-width:0}
 .lh-for-ask h3{font-size:21px;margin-bottom:6px}
 .lh-qa dt{margin-top:20px;font-weight:500;color:var(--dark);font-size:17px}
 .lh-qa dd{font-size:16px;color:var(--muted);margin-top:5px}
 @media (max-width:920px){.lh-for-layout{grid-template-columns:1fr;gap:38px}}
 
-/* ══════════════════ SECTION 4 - THE POWER OF COMMUNITY ══════════════════ */
+/* ══════════════════ THE POWER OF COMMUNITY ══════════════════ */
 .lh-community-section{padding-block:var(--rhythm) ;background:var(--paper-2)}
 .lh-community-hero-sub{margin-top:14px;font-family:'The Youngest Serif',Georgia,serif;
   font-size:clamp(20px,2.2vw,26px)}
@@ -434,7 +437,7 @@ section[id],header[id]{scroll-margin-top:calc(var(--nav-height) + 12px)}
   font-size:clamp(22px,2.4vw,30px);color:#fff;flex:1 1 300px}
 .lh-apply-note{flex:1 1 100%;font-size:15px;color:#9A938B}
 
-/* ══════════════════ SECTION 4C - NEXT CIRCLE ══════════════════ */
+/* ══════════════════ NEXT CIRCLE ══════════════════ */
 .lh-next-circle-section{padding-block:var(--rhythm);background:var(--white)}
 .lh-next-circle-card{max-width:880px;margin:0 auto;text-align:center;
   padding:clamp(34px,4vw,56px) clamp(22px,3vw,44px);background:var(--hero-cream);
