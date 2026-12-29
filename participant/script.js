@@ -44,8 +44,7 @@ async function applyScheduleCopy() {
 
         setAll('.top-banner strong', el => { el.textContent = dates.length > 1 ? 'Next NFP Circles' : 'Next NFP Circle'; });
         setAll('.top-banner-dates', el => { el.textContent = list; });
-        setAll('.launch-banner-text', el => { el.innerHTML = `<strong>Next NFP Circle</strong> — ${p0.d} ${MON[p0.m]} ${p0.y}`; });
-        setAll('.lh-next-circle-title', el => { el.textContent = `The Next NFP Circle is on ${p0.d} ${LONG[p0.m]} ${p0.y}`; });
+        setAll('.launch-banner-text', el => { el.innerHTML = `<strong>Next NFP Circle</strong> ${p0.d} ${MON[p0.m]} ${p0.y}`; });
         setAll('.rcs-pill', el => { el.textContent = `${p0.d} ${MON[p0.m].toUpperCase()} ${p0.y}`; });
         setAll('.js-next-long', el => { el.textContent = `${ord(p0.d)} ${LONG[p0.m]} ${p0.y}`; });
         // Threshold hooks: the date is split so it can be set at three different sizes.
@@ -54,6 +53,7 @@ async function applyScheduleCopy() {
         setAll('.js-next-mon',     el => { el.textContent = MON[p0.m]; });
         setAll('.js-next-year',    el => { el.textContent = String(p0.y); });
         setAll('.js-next-weekday', el => { el.textContent = WD[new Date(Date.UTC(p0.y, p0.m, p0.d)).getUTCDay()]; });
+        setAll('.js-next-short', el => { el.textContent = `${p0.d} ${MON[p0.m]} ${p0.y}`; });
         setAll('.js-schedule-list', el => { el.textContent = list; });
         // The threshold rail names each date in the admin's schedule, marking the next one.
         [1, 2, 3].forEach(i => {
@@ -75,44 +75,11 @@ document.addEventListener('DOMContentLoaded', () => {
     handleNavbarScroll();
     bindMobileInputs();
     loadParticipantFormState();
-    initEditionCarousel();
-    initThreshold();
+    initHeroMap();
     initPhotoGrid();
 });
 
 // ═══════════════════ LAST EDITION PHOTO CAROUSEL + LIGHTBOX ═══════════════════
-function initEditionCarousel() {
-    const viewport = document.getElementById('editionViewport');
-    const track = document.getElementById('editionTrack');
-    if (!viewport || !track) return;
-
-    // An odd photo count would leave a blank slot (and the second copy half a column off the two-row grid).
-    if (track.children.length % 2) {
-        // Fill the empty slot with a photo from mid-set, so it isn't beside its original.
-        const filler = track.children[Math.floor(track.children.length / 2)].cloneNode(true);
-        filler.setAttribute('aria-hidden', 'true');
-        filler.alt = '';
-        track.appendChild(filler);
-    }
-    [...track.children].forEach(node => track.appendChild(node.cloneNode(true)));
-
-    let lastWidth = 0;
-    const sizeColumns = () => {
-        const w = viewport.clientWidth;
-        if (Math.abs(w - lastWidth) < 2) return; // ignore no-op resizes (e.g. mobile toolbar show/hide)
-        lastWidth = w;
-        const gap = 16;
-        const colW = Math.max(180, (w - gap * 2) / 3);
-        viewport.style.setProperty('--col-w', colW + 'px');
-        const columnGap = parseFloat(getComputedStyle(track).columnGap) || gap;
-        viewport.style.setProperty('--loop-shift', (track.scrollWidth + columnGap) / 2 + 'px');
-    };
-    // Size and duplicate before the animation starts, so it never has to
-    // jump mid-loop from the CSS default width to the computed one.
-    sizeColumns();
-    viewport.classList.add('ready');
-    window.addEventListener('resize', sizeColumns);
-}
 
 function openEditionLightbox(imgEl) {
     const lightbox = document.getElementById('editionLightbox');
@@ -426,11 +393,11 @@ function getHubCoords(hub) {
 
 // ═══════════════════════════════════════════════════════════════
 //  MAP — STATIC INDIA MAP
-//  An official-boundary map of India (Images/MapChart_Map.png) with one pin per city,
+//  An official-boundary map of India (Images/opt/mapchart-map-full.webp) with one pin per city,
 //  plotted from each circle's lat/lng. No tiles, no API key, no third-party service.
 // ═══════════════════════════════════════════════════════════════
 
-const MAP_IMG       = 'Images/MapChart_Map.png';
+const MAP_IMG       = 'Images/opt/mapchart-map-full.webp';
 const MAP_IMG_W     = 1024;
 const MAP_IMG_H     = 1536;
 const MAP_MAX_SCALE = 3;   // the image is 1024px wide; past ~3x it goes soft
@@ -495,7 +462,7 @@ function initMap() {
     if (mapView) { layoutMap(); refreshMapMarkers(); return; }
 
     vp.innerHTML =
-        `<div class="hub-map-stage"><img src="${MAP_IMG}" alt="Map of India showing NFP Circle cities" draggable="false"></div>` +
+        `<div class="hub-map-stage"><img src="${MAP_IMG}" width="${MAP_IMG_W}" height="${MAP_IMG_H}" alt="Map of India showing NFP Circle cities" draggable="false"></div>` +
         '<div class="map-zoom">' +
             '<button type="button" data-z="in" aria-label="Zoom in">+</button>' +
             '<button type="button" data-z="out" aria-label="Zoom out">&minus;</button>' +
@@ -818,7 +785,7 @@ function loadLeaflet() {
 
 function ensureCityEls() {
     if (cityEls) return cityEls;
-    const col = document.querySelector('.find-map-col');
+    const col = document.querySelector('.pb-map-col');
     const box = document.createElement('div');
     box.className = 'hub-city-map';
     const bar = document.createElement('div');
@@ -1065,9 +1032,9 @@ function renderHubCards(hubs) {
         <article class="circ${isSelected ? ' selected' : ''}" id="hubcard-${id}">
             <div class="circ-top">
                 <div>
-                    <h4 class="circ-name">${isPending || isFull
+                    <h3 class="circ-name">${isPending || isFull
                         ? circleName(hub)
-                        : `<button type="button" class="circ-pick" onclick="highlightHubOnMap('${id}')">${circleName(hub)}</button>`}</h4>
+                        : `<button type="button" class="circ-pick" onclick="highlightHubOnMap('${id}')">${circleName(hub)}</button>`}</h3>
                     <p class="circ-where">${formatHubAddress(hub)}</p>
                 </div>
                 <span class="circ-tag ${tagClass}">${escHtml(tagText)}</span>
@@ -1403,7 +1370,7 @@ function showParticipantSuccess(p) {
     }
     const ov = document.getElementById('participantSuccessOverlay');
     ov.hidden = false;
-    ov.querySelector('.btn')?.focus();
+    ov.querySelector('.success-actions button')?.focus();
     showToast('Registration received. We will email you once it is approved.', 'success');
 }
 
@@ -1428,104 +1395,64 @@ function resetParticipantForm() {
 }
 
 
-/* ══════════════════ THE THRESHOLD: "is there a Circle in my city?" ══════════════════
-   Answers the visitor's first question in one step, without leaving the page and
-   without a new API: it reuses GET /api/hubs?status=Approved,Pending, the same call
-   the map already makes. With JavaScript off, the section carries a <noscript> that
-   names an email address instead, and every other word on the page still reads.      */
+/* ══════════════════ HERO MAP OF INDIA ══════════════════
+   The plate is a static image; the pins are placed over it at percentage
+   coordinates measured once against that image. A pin is only drawn for a city
+   that has actually hosted an approved Circle, checked against
+   GET /api/hubs?edition=all - so the map never claims a presence the data does
+   not support, and the counter pill reports the figure the API returns rather
+   than a number written into the page. If the call fails, the plate stays and
+   no pin and no count is shown.                                              */
 
-let thresholdHubs = null;
+const HUB_CITIES = [
+    { name:'Chandigarh', x:30.57, y:24.41, lg:false, lbl:'right' },
+    { name:'Delhi NCR',  x:31.93, y:30.24, lg:true,  lbl:'right', alt:['delhi','noida','gurgaon','gurugram','ghaziabad','faridabad'] },
+    { name:'Jaipur',     x:27.14, y:35.00, lg:false, lbl:'left' },
+    { name:'Lucknow',    x:44.33, y:34.96, lg:false, lbl:'right' },
+    { name:'Ahmedabad',  x:16.30, y:45.88, lg:false, lbl:'left' },
+    { name:'Bhopal',     x:32.44, y:45.01, lg:false, lbl:'right' },
+    { name:'Kolkata',    x:68.91, y:46.43, lg:true,  lbl:'left' },
+    { name:'Nagpur',     x:37.95, y:50.77, lg:false, lbl:'right' },
+    { name:'Mumbai',     x:17.19, y:56.76, lg:true,  lbl:'left', alt:['navi mumbai','thane'] },
+    { name:'Pune',       x:20.43, y:58.25, lg:false, lbl:'right' },
+    { name:'Hyderabad',  x:35.82, y:61.18, lg:true,  lbl:'left', alt:['secunderabad'] },
+    { name:'Vizag',      x:51.60, y:60.14, lg:false, lbl:'left', alt:['visakhapatnam'] },
+    { name:'Bengaluru',  x:32.71, y:73.40, lg:true,  lbl:'left', alt:['bangalore'] },
+    { name:'Chennai',    x:41.63, y:72.97, lg:true,  lbl:'right' },
+    { name:'Kochi',      x:28.19, y:81.85, lg:false, lbl:'left', alt:['cochin','ernakulam'] },
+];
 
-async function initThreshold() {
-    const form = document.getElementById('cityForm');
-    if (!form) return;
-    form.addEventListener('submit', (e) => { e.preventDefault(); answerCity(); });
-
+async function initHeroMap() {
+    const pinBox = document.getElementById('heroMapPins');
+    const pill = document.getElementById('mapCounterPill');
+    if (!pinBox) return;
+    let hubs;
     try {
-        const res = await fetch(`${API_BASE}/api/hubs?status=Approved,Pending`);
+        const res = await fetch(`${API_BASE}/api/hubs?edition=all`);
         if (!res.ok) return;
-        thresholdHubs = await res.json();
-        showThresholdTally();
-        const list = document.getElementById('cityOptions');
-        if (list) {
-            const cities = [...new Set(thresholdHubs.map(h => h.city).filter(Boolean))]
-                .sort((a, b) => a.localeCompare(b));
-            list.innerHTML = cities.map(c => `<option value="${escHtml(c)}"></option>`).join('');
-        }
-    } catch (e) { /* the field still submits; answerCity reports the outage honestly */ }
-}
+        hubs = await res.json();
+    } catch (e) { return; }
+    if (!Array.isArray(hubs)) return;
 
-function answerCity() {
-    const box = document.getElementById('cityAnswer');
-    const input = document.getElementById('cityInput');
-    if (!box || !input) return;
-    const q = input.value.trim();
+    const met = new Set(hubs
+        .filter(h => h.status === 'Approved')
+        .map(h => (h.city || '').trim().toLowerCase())
+        .filter(Boolean));
 
-    if (!q) {
-        box.dataset.state = 'idle';
-        box.innerHTML = '<p class="ans-idle">Type the city you work in, then press the button.</p>';
-        input.focus();
-        return;
-    }
-    if (thresholdHubs === null) {
-        box.dataset.state = 'error';
-        box.innerHTML = `<div class="ans-none"><h3 class="ans-hd">We could not load the Circle list</h3>
-            <p class="ans-sub">Please try again in a moment, or email
-            <a href="mailto:circles@networkfp.com?subject=${encodeURIComponent('NFP Circle in ' + q)}">circles@networkfp.com</a>
-            and name your city.</p></div>`;
-        return;
-    }
+    const shown = HUB_CITIES.filter(c =>
+        met.has(c.name.toLowerCase()) || (c.alt || []).some(a => met.has(a)));
 
-    const needle = q.toLowerCase();
-    const hits = thresholdHubs.filter(h =>
-        (h.city || '').toLowerCase().includes(needle) ||
-        (h.area || '').toLowerCase().includes(needle));
-    const open = hits.filter(h => h.status === 'Approved' && !getHubSpotsInfo(h).isFull);
-    const soon = hits.filter(h => h.status === 'Pending');
-    const full = hits.filter(h => h.status === 'Approved' && getHubSpotsInfo(h).isFull);
-    const city = escHtml(q);
-
-    box.dataset.state = 'answered';
-
-    if (!hits.length) {
-        box.innerHTML = `
-          <div class="ans-none">
-            <h3 class="ans-hd">No Circle in <em>${city}</em> yet.</h3>
-            <p class="ans-sub">That is a gap, not a no. A Circle starts when a member opens a room,
-               so the fastest way to get one in ${city} is to tell us, or to host it yourself.</p>
-            <div class="circ-acts">
-              <a class="btn" href="mailto:circles@networkfp.com?subject=${encodeURIComponent('Please start an NFP Circle in ' + q)}&amp;body=${encodeURIComponent('I am a Personal Finance Professional in ' + q + ' and I would come to an NFP Circle there.')}"><span>Tell us about ${city}</span></a>
-              <a class="circ-map linkish" href="../circle-leaders/">Or host the first one in ${city}</a>
-            </div>
-            <p class="ans-more">You can still <button type="button" class="linkish" onclick="showSection('participantReg')">look at every open Circle</button> - one may be close enough to travel to.</p>
-          </div>`;
-        return;
-    }
-
-    const rows = [...open, ...soon, ...full].slice(0, 4).map(h => {
-        const { isFull, spotsLabel } = getHubSpotsInfo(h);
-        const state = h.status === 'Pending' ? 'Opening soon' : isFull ? 'Full' : spotsLabel;
-        const act = (h.status === 'Approved' && !isFull)
-            ? `<button class="btn" type="button" onclick="showSection('participantReg'); selectHubById('${escHtml(h.id)}')"><span>Join this Circle</span></button>`
-            : `<span class="circ-tag ${h.status === 'Pending' ? 'circ-tag-soon' : 'circ-tag-full'}">${escHtml(state)}</span>`;
-        return `<div class="ans-row">
-            <div><p class="ans-row-m">${circleName(h)}</p>
-                 <p class="ans-row-s">${formatHubAddress(h)} &middot; ${escHtml(h.venueType)} &middot; ${escHtml(state)}</p></div>
-            <div>${act}</div></div>`;
+    pinBox.innerHTML = shown.map(c => {
+        const dot = c.lg ? 'map-pin-dot map-pin-dot--lg' : 'map-pin-dot';
+        return `<span class="map-pin" style="left:${c.x}%;top:${c.y}%">` +
+               `<span class="${dot}"></span>` +
+               `<span class="map-pin-label lbl-${c.lbl}">${escHtml(c.name)}</span>` +
+               `</span>`;
     }).join('');
 
-    const n = open.length;
-    const head = n
-        ? `${n} Circle${n === 1 ? '' : 's'} near <em>${city}</em> ${n === 1 ? 'has' : 'have'} seats left.`
-        : `Circles exist near <em>${city}</em>, but none has a free seat right now.`;
-
-    box.innerHTML = `
-      <h3 class="ans-hd">${head}</h3>
-      <p class="ans-sub">${n
-        ? 'Your host confirms the seat after you register. You will get an email either way.'
-        : 'Hosts sometimes free up seats, and new Circles open before the date. It is worth checking back.'}</p>
-      <div class="ans-rows">${rows}</div>
-      ${hits.length > 4 ? `<p class="ans-more"><button type="button" class="linkish" onclick="showSection('participantReg')">See all ${hits.length} near ${city}</button></p>` : ''}`;
+    if (pill && met.size) {
+        pill.textContent = `${met.size} ${met.size === 1 ? 'city' : 'cities'} where NFP Circles have met`;
+    }
 }
 
 /* ══════════════════ PHOTO GRID ══════════════════
@@ -1535,12 +1462,12 @@ function initPhotoGrid() {
     const grid = document.getElementById('editionTrack');
     const more = document.getElementById('phMore');
     if (!grid || !more) return;
-    const hidden = [...grid.querySelectorAll('img[hidden]')];
-    if (!hidden.length) { more.closest('.ph-more')?.remove(); return; }
+    const hidden = [...grid.querySelectorAll('.lh-ph-item[hidden]')];
+    if (!hidden.length) { more.closest('.lh-ph-more')?.remove(); return; }
     more.textContent = `Show ${hidden.length} more photographs`;
     more.addEventListener('click', () => {
-        hidden.forEach(img => { img.hidden = false; });
-        more.closest('.ph-more')?.remove();
+        hidden.forEach(el => { el.hidden = false; });
+        more.closest('.lh-ph-more')?.remove();
         hidden[0]?.focus?.();
     });
 }
