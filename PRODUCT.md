@@ -57,8 +57,9 @@ types, so the page's stated eligibility is narrower than what the form accepts.
 
 ## Cost
 
-[Open question: nothing in this repo states a fee or that attending is free.
-The page must not claim either until confirmed.]
+Attending an NFP Circle is free. Confirmed by the product owner on
+29 Dec 2026. No source for this exists in the repository; it is carried on
+the owner's authority, as the figures below are.
 
 ## Commitment
 
