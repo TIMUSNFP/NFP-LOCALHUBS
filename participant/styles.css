@@ -9,10 +9,12 @@
 ══════════════════════════════════════════════════════════════ */
 
 /* ── Brand faces (self-hosted, woff2) ───────────────────────── */
-@font-face{font-family:'Lato';src:url('Fonts/lato-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Lato';src:url('Fonts/lato-500.woff2') format('woff2');font-weight:500 700;font-style:normal;font-display:swap}
-@font-face{font-family:'The Youngest Serif';src:url('Fonts/youngest-serif-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'The Youngest Serif';src:url('Fonts/youngest-serif-700.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+/* Served from /shared/fonts so the participants and circle-leaders pages share
+   one cached copy instead of downloading 488 KB of faces twice. */
+@font-face{font-family:'Lato';src:url('/shared/fonts/lato-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Lato';src:url('/shared/fonts/lato-500.woff2') format('woff2');font-weight:500 700;font-style:normal;font-display:swap}
+@font-face{font-family:'The Youngest Serif';src:url('/shared/fonts/youngest-serif-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'The Youngest Serif';src:url('/shared/fonts/youngest-serif-700.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
 
 /* ── Tokens ─────────────────────────────────────────────────── */
 :root{

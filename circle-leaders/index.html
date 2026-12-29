@@ -1,100 +1,95 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="NFP Circles — Bringing Personal Finance Professionals together to learn, collaborate, and grow across India. Join a thriving community of 22,000+ PFPs.">
-    <meta property="og:title" content="NFP Circles | 100+ Circles. 1 Mission. Financial Wellbeing for Every Family.">
-    <meta property="og:description" content="NFP Circles bring Personal Finance Professionals together to learn, collaborate, grow, and create stronger communities across India.">
-    <meta property="og:site_name" content="NetworkFP">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://circles.networkfp.com/circle-leaders/">
-    <meta property="og:image" content="https://circles.networkfp.com/circle-leaders/Images/og-preview.png">
-    <meta property="og:image:secure_url" content="https://circles.networkfp.com/circle-leaders/Images/og-preview.png">
-    <meta property="og:image:type" content="image/png">
-    <meta property="og:image:width" content="2400">
-    <meta property="og:image:height" content="1260">
-    <meta property="og:image:alt" content="NetworkFP Circles">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="NFP Circles | 100+ Circles. 1 Mission. Financial Wellbeing for Every Family.">
-    <meta name="twitter:description" content="NFP Circles bring Personal Finance Professionals together to learn, collaborate, grow, and create stronger communities across India.">
-    <meta name="twitter:image" content="https://circles.networkfp.com/circle-leaders/Images/og-preview.png">
-    <link rel="icon" type="image/png" href="Images/NetworkFP Logo.png">
-    <title>NFP Circles | 100+ Circles. 1 Mission.</title>
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Host an NFP Circle in your city. Open your office or venue to fellow Personal Finance Professionals for one evening, three times a year, and lead your local NetworkFP community.">
+<meta property="og:title" content="NFP Circles | 100+ Circles. 1 Mission.">
+<meta property="og:description" content="Open your space to fellow Personal Finance Professionals and lead your local NetworkFP community. Apply to host an NFP Circle.">
+<meta property="og:site_name" content="NetworkFP">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://circles.networkfp.com/circle-leaders/">
+<meta property="og:image" content="https://circles.networkfp.com/circle-leaders/Images/og-preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="NetworkFP Circles">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NFP Circles | 100+ Circles. 1 Mission.">
+<meta name="twitter:description" content="Open your space to fellow Personal Finance Professionals and lead your local NetworkFP community.">
+<meta name="twitter:image" content="https://circles.networkfp.com/circle-leaders/Images/og-preview.png">
+<link rel="icon" type="image/webp" href="Images/opt/networkfp-logo.webp">
+<title>NFP Circles | Host a Circle in Your City</title>
+<link rel="preload" as="font" type="font/woff2" href="/shared/fonts/youngest-serif-700.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/shared/fonts/youngest-serif-400.woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
+<a class="skip" href="#main">Skip to content</a>
+
 <!-- ══════════════════ NAVBAR ══════════════════ -->
 <nav class="navbar" id="navbar">
-    <div class="top-banner"><strong>Next NFP Circles</strong><span class="top-banner-dates">28 Apr &middot; 28 Jul &middot; 27 Oct 2027</span></div>
+    <p class="top-banner"><strong>Next NFP Circles</strong><span class="top-banner-dates js-schedule-list">28 Apr &middot; 28 Jul &middot; 27 Oct 2027</span></p>
     <div class="nav-container">
-        <div class="nav-logo" onclick="showSection('landing')">
-            <img src="Images/NetworkFP Logo.png" alt="NetworkFP" class="logo-img logo-img-nav">
-        </div>
-        <div class="nav-menu" id="navMenu">
-            <a class="nav-link" onclick="showSection('landing'); closeMenu()">Home</a>
-            <a class="nav-link" onclick="scrollToSection('whatAreHubs'); closeMenu()">About Circles</a>
-            <a class="nav-link" onclick="scrollToSection('powerCommunity'); closeMenu()">Community</a>
-            <a class="nav-link" onclick="scrollToSection('becomeLeader'); closeMenu()">Become a Host</a>
-            <a class="nav-link nav-link-mobile-cta primary" onclick="scrollToSection('becomeLeader'); closeMenu()">Apply to Host a Circle</a>
-            <a class="nav-link nav-link-mobile-cta" href="../participant/">Find a Circle</a>
-        </div>
-        <div class="nav-cta" id="navCta">
-            <button class="btn-primary" id="navCtaBtn" onclick="scrollToSection('becomeLeader')">Apply to Host a Circle</button>
-        </div>
-        <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Toggle menu">
-            <span></span><span></span><span></span>
+        <a class="nav-logo" href="./" rel="home" aria-label="NetworkFP home">
+            <img src="Images/opt/networkfp-logo.webp" width="150" height="46" alt="NetworkFP" class="logo-img logo-img-nav">
+        </a>
+        <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-expanded="false" aria-controls="navMenu">
+            <span class="hb-bar" aria-hidden="true"></span>
+            <span class="hb-bar" aria-hidden="true"></span>
+            <span class="sr">Menu</span>
         </button>
+        <div class="nav-menu" id="navMenu">
+            <button type="button" class="nav-link" onclick="showSection('landing'); closeMenu()">Home</button>
+            <button type="button" class="nav-link" onclick="scrollToSection('whatAreHubs'); closeMenu()">About Circles</button>
+            <button type="button" class="nav-link" onclick="scrollToSection('powerCommunity'); closeMenu()">Community</button>
+            <button type="button" class="nav-link" onclick="scrollToSection('becomeLeader'); closeMenu()">Become a Host</button>
+            <div class="nav-cta" id="navCta">
+                <a class="btn-outline btn-sm" href="../participant/">Find a Circle</a>
+                <button class="btn-primary btn-sm" id="navCtaBtn" onclick="scrollToSection('becomeLeader'); closeMenu()">Apply to Host</button>
+            </div>
+        </div>
     </div>
 </nav>
 
+<main id="main">
 <!-- ══════════════════ LANDING PAGE ══════════════════ -->
 <section id="landing" class="page active">
 
-<!-- ═══════════════════════════════════════════
-     SECTION 1 — HERO
-═══════════════════════════════════════════ -->
+<!-- ═══════════════ SECTION 1 - HERO ═══════════════ -->
 <div class="lh-hero" id="heroSection">
-    <div class="lh-hero-bg">
-        <div class="lh-hero-glow lh-glow-1"></div>
-        <div class="lh-hero-glow lh-glow-2"></div>
-        <div class="lh-hero-glow lh-glow-3"></div>
-    </div>
-
     <div class="lh-hero-inner">
         <div class="lh-hero-content" id="hubLeaderContent">
-            <div class="launch-banner">
-                <span class="launch-banner-text"><strong>Next NFP Circle</strong> — 28 Apr 2027</span>
-            </div>
-            <div class="lh-hero-eyebrow">
-                <span class="lh-eyebrow-dot"></span>
-                India's Community of Personal Finance Professionals
-            </div>
             <h1 class="lh-hero-title">
                 100+ Circles.<br>
                 <span class="lh-hero-accent">1 Mission.</span>
             </h1>
             <p class="lh-hero-mission">Independent, Not Alone.</p>
-            <div class="lh-hero-actions">
-                <button class="btn-primary btn-lg lh-cta-primary" onclick="scrollToSection('becomeLeader')">
-                    Apply to Host a Circle &rarr;
-                </button>
-            </div>
             <p class="lh-hero-sub">
-                NFP Circles bring Personal Finance Professionals together to learn, collaborate, grow, and create stronger communities across India.
+                An NFP Circle starts when one member opens a room. Offer your office, your co-working space or your table for one evening, and the Personal Finance Professionals near you have somewhere to meet.
+            </p>
+            <div class="lh-hero-actions">
+                <button class="btn-primary btn-lg lh-cta-primary" onclick="scrollToSection('becomeLeader')">Apply to Host a Circle &rarr;</button>
+            </div>
+            <p class="lh-hero-when">
+                <span class="lh-hero-when-k">Three evenings a year</span>
+                <span class="lh-hero-when-d js-rail-1"><b>28 Apr 2027</b><i>next</i></span>
+                <span class="lh-hero-when-d js-rail-2">28 Jul 2027</span>
+                <span class="lh-hero-when-d js-rail-3">27 Oct 2027</span>
+                <span class="lh-hero-when-k">Last Wednesday of the month, IST</span>
             </p>
             <div class="lh-hero-stats">
                 <div class="lh-stat">
                     <span class="lh-stat-num">22,000+</span>
                     <span class="lh-stat-lbl">PFPs</span>
                 </div>
-                <div class="lh-stat-divider"></div>
+                <div class="lh-stat-divider" aria-hidden="true"></div>
                 <div class="lh-stat">
                     <span class="lh-stat-num">1,800+</span>
                     <span class="lh-stat-lbl">NFP Members</span>
                 </div>
-                <div class="lh-stat-divider"></div>
+                <div class="lh-stat-divider" aria-hidden="true"></div>
                 <div class="lh-stat">
                     <span class="lh-stat-num">150+</span>
                     <span class="lh-stat-lbl">Cities Across India</span>
@@ -105,442 +100,339 @@
         <div class="lh-hero-map">
             <div class="india-map-container">
                 <div class="india-map-inner">
-                    <img class="india-map-img" src="Images/MapChart_Map.png" alt="India Map">
-                    <div id="heroMapPins"></div>
+                    <img class="india-map-img" src="Images/opt/mapchart-map.webp" width="760" height="1140" alt="Map of India showing the cities where NFP Circles have met" fetchpriority="low" decoding="async">
+                    <div id="heroMapPins" aria-hidden="true"></div>
                 </div>
-                <div class="map-counter-pill">100+ Circles Growing</div>
+                <p class="map-counter-pill" id="mapCounterPill">Cities where NFP Circles have met</p>
             </div>
         </div>
-    </div>
-
-    <div class="lh-hero-scroll-hint" onclick="scrollToSection('whatAreHubs')">
-        <span>Discover NFP Circles</span>
-        <div class="lh-scroll-arrow">&#8595;</div>
     </div>
 </div>
 
 
-<!-- ═══════════════════════════════════════════
-     SECTION 2 — WHAT ARE LOCAL HUBS?
-═══════════════════════════════════════════ -->
-<section class="lh-what-section" id="whatAreHubs">
+<!-- ═══════════════ SECTION 2 - WHAT ARE NFP CIRCLES? ═══════════════ -->
+<section class="lh-what-section" id="whatAreHubs" aria-labelledby="whatH">
     <div class="container">
         <div class="lh-section-header">
-            <span class="lh-section-tag">Understanding the Movement</span>
-            <h2 class="lh-section-title">What Are NFP Circles?</h2>
-            <p class="lh-section-sub">Think of NFP Circles as NetworkFP's regional chapters, where NFP members within a geography come together to grow professionally and personally, by learning together and working towards a common goal of Financial Wellbeing for every Family in India.</p>
+            <h2 class="lh-section-title" id="whatH">What Are NFP Circles?</h2>
+            <p class="lh-section-sub">NFP Circles are NetworkFP's regional chapters. A Circle is not a webinar with chairs. One member offers a room - their office, a cafe table, a co-working space, sometimes their home - and everyone else turns up for a few hours.</p>
         </div>
 
-        <div class="lh-what-grid">
-            <div class="lh-what-card">
-                <div class="lh-what-icon">📚</div>
-                <h3>Learn Together</h3>
-                <p>Access peer-driven learning sessions, case studies, and practitioner knowledge that elevates every member.</p>
-            </div>
-            <div class="lh-what-card">
-                <div class="lh-what-icon">🤝</div>
-                <h3>Build Community</h3>
-                <p>Form genuine connections with fellow Personal Finance Professionals who understand your journey and share your values.</p>
-            </div>
-            <div class="lh-what-card">
-                <div class="lh-what-icon">💡</div>
-                <h3>Collaborate</h3>
-                <p>Exchange ideas, co-create solutions, and tackle challenges together with trusted peers in your region.</p>
-            </div>
-            <div class="lh-what-card">
-                <div class="lh-what-icon">📈</div>
-                <h3>Grow Professionally</h3>
-                <p>Sharpen your skills, expand your network, and accelerate your practice with community support behind you.</p>
-            </div>
-            <div class="lh-what-card">
-                <div class="lh-what-icon">🏆</div>
-                <h3>Develop Leaders</h3>
-                <p>Step up, share your expertise, and shape the financial planning profession in your city and beyond.</p>
-            </div>
+        <ol class="lh-what-steps">
+            <li>
+                <h3>You offer a real address</h3>
+                <p>Your venue, in your city. Members get the address and your name once NetworkFP approves their registration, not before, because the room is yours.</p>
+            </li>
+            <li>
+                <h3>You set the size</h3>
+                <p>You choose the capacity on the application form, and a Circle is sized so everyone can speak. Most run between four and sixteen people.</p>
+            </li>
+            <li>
+                <h3>The room does the work</h3>
+                <p>There is no script and no speaker to book. What the evening covers is up to the people in it - practice problems, what is working, what is not.</p>
+            </li>
+            <li>
+                <h3>It carries on afterwards</h3>
+                <p>Within 48 hours of approval you add your members to the Circle's WhatsApp group. That group is how your Circle stays in touch between editions.</p>
+            </li>
+        </ol>
+
+        <div class="lh-what-themes">
+            <h3 class="lh-what-themes-h">What a Circle is for</h3>
+            <ul class="lh-theme-row">
+                <li><strong>Learn together</strong><span>Peer-driven sessions, case studies and practitioner knowledge.</span></li>
+                <li><strong>Build community</strong><span>Connections with professionals who understand your journey.</span></li>
+                <li><strong>Collaborate</strong><span>Exchange ideas and tackle problems with trusted peers.</span></li>
+                <li><strong>Grow professionally</strong><span>Sharpen your practice with a community behind you.</span></li>
+                <li><strong>Develop leaders</strong><span>Shape the profession in your city and beyond.</span></li>
+            </ul>
         </div>
     </div>
 </section>
 
 
-<!-- ═══════════════════════════════════════════
-     SECTION 2B — HOW IT WORKS
-═══════════════════════════════════════════ -->
-<section class="lh-journey-section" id="howItWorks">
+<!-- ═══════════════ SECTION 2B - HOW TO GET STARTED ═══════════════ -->
+<section class="lh-journey-section" id="howItWorks" aria-labelledby="howH">
     <div class="container">
         <div class="lh-section-header">
-            <span class="lh-section-tag">Simple Process</span>
-            <h2 class="lh-section-title">How to Get Started</h2>
-            <p class="lh-section-sub">Hosting an NFP Circle takes just four steps — from application to your first session in the community.</p>
+            <h2 class="lh-section-title" id="howH">How to Get Started</h2>
+            <p class="lh-section-sub">Hosting an NFP Circle takes four steps, from application to the evening itself.</p>
         </div>
-        <div class="lh-journey-timeline">
-            <div class="lh-jt-line"></div>
-            <div class="lh-journey-steps">
-                <div class="lh-journey-step">
-                    <div class="lh-js-circle lh-jc-amber">📝</div>
-                    <span class="lh-js-step-label">STEP 01</span>
-                    <h3>Apply to Host</h3>
-                    <p>Submit a quick 2-minute application. No fee, no friction.</p>
-                </div>
-                <div class="lh-journey-step">
-                    <div class="lh-js-circle lh-jc-orange">✅</div>
-                    <span class="lh-js-step-label">STEP 02</span>
-                    <h3>Get Approved</h3>
-                    <p>NFP reviews your application within 2–3 business days.</p>
-                </div>
-                <div class="lh-journey-step">
-                    <div class="lh-js-circle lh-jc-blue">🏠</div>
-                    <span class="lh-js-step-label">STEP 03</span>
-                    <h3>Open Your Space</h3>
-                    <p>Prepare a venue that comfortably seats 4+ members.</p>
-                </div>
-                <div class="lh-journey-step">
-                    <div class="lh-js-circle lh-jc-green">🌱</div>
-                    <span class="lh-js-step-label">STEP 04</span>
-                    <h3>Host &amp; Grow</h3>
-                    <p>Bring members together every quarter and grow the community.</p>
-                </div>
-            </div>
-        </div>
-        <div class="lh-journey-cta">
-            <button class="btn-primary btn-lg lh-cta-primary" onclick="scrollToSection('becomeLeader')">
-                Apply to Host a Circle &rarr;
-            </button>
-        </div>
+        <ol class="lh-journey-steps">
+            <li class="lh-journey-step">
+                <h3>Apply to host</h3>
+                <p>A two-step application. It is free, and it takes a couple of minutes.</p>
+            </li>
+            <li class="lh-journey-step">
+                <h3>Get approved</h3>
+                <p>NetworkFP reviews your application within two to three business days.</p>
+            </li>
+            <li class="lh-journey-step">
+                <h3>Open your space</h3>
+                <p>Prepare a venue that comfortably seats at least four members.</p>
+            </li>
+            <li class="lh-journey-step">
+                <h3>Host and grow</h3>
+                <p>Bring members together on the date, and keep the Circle going between editions.</p>
+            </li>
+        </ol>
     </div>
 </section>
 
 
-<!-- ═══════════════════════════════════════════
-     SECTION 2C — WHEN IS THE LOCAL HUB?
-═══════════════════════════════════════════ -->
-<section class="lh-when-section" id="whenIsHub">
+<!-- ═══════════════ SECTION 2C - WHEN IS THE NFP CIRCLE? ═══════════════ -->
+<section class="lh-when-section" id="whenIsHub" aria-labelledby="whenH">
     <div class="container">
         <div class="lh-section-header">
-            <span class="lh-section-tag">Save the Date</span>
-            <h2 class="lh-section-title">When Is the NFP Circle?</h2>
+            <h2 class="lh-section-title" id="whenH">When Is the NFP Circle?</h2>
         </div>
         <div class="lh-when-card">
-            <div class="lh-when-date-block">
-                <span class="lh-when-day">28</span>
-                <span class="lh-when-month">October</span>
-            </div>
-            <div class="lh-when-divider"></div>
+            <p class="lh-when-date-block">
+                <span class="lh-when-day js-next-day">28</span>
+                <span class="lh-when-month js-next-month-long">April 2027</span>
+            </p>
+            <div class="lh-when-divider" aria-hidden="true"></div>
             <div class="lh-when-details">
-                <p class="lh-when-time">&#128336; 4:00 PM &ndash; 7:30 PM</p>
-                <p class="lh-when-note">NFP Circle &mdash; Second Edition</p>
+                <p class="lh-when-time">Timing: <span class="ph">[start and end time - to be confirmed]</span></p>
+                <p class="lh-when-note">NFP Circle <span class="js-edition-name">third edition</span>. Circles are held on the last Wednesday of April, July and October - three evenings a year. Next three: <span class="js-schedule-list">28 Apr &middot; 28 Jul &middot; 27 Oct 2027</span>, all IST.</p>
             </div>
         </div>
     </div>
 </section>
 
 
-<!-- ═══════════════════════════════════════════
-     SECTION 3 — WHY LOCAL HUBS?
-═══════════════════════════════════════════ -->
-<section class="lh-why-section" id="whyLocalHubs">
+<!-- ═══════════════ SECTION 3 - WHY NFP CIRCLES? ═══════════════ -->
+<section class="lh-why-section" id="whyLocalHubs" aria-labelledby="whyH">
     <div class="container">
         <div class="lh-why-layout">
             <div class="lh-why-content">
-                <span class="lh-section-tag">The Case for Human Connection</span>
-                <h2 class="lh-section-title">Why NFP Circles?</h2>
-                <p class="lh-why-lead">As technology, AI, and digital interactions continue to grow, personal connection becomes even more valuable. The strongest learning often happens through peer-to-peer interaction.</p>
+                <h2 class="lh-section-title" id="whyH">Why NFP Circles?</h2>
+                <p class="lh-why-lead">Most Personal Finance Professionals in India work alone, or close to it. Technology scales what you know. It does not give you people who understand the week you have just had.</p>
 
-                <div class="lh-why-list">
-                    <div class="lh-why-item">
-                        <div class="lh-why-check">&#10003;</div>
-                        <div>
-                            <strong>Learn from fellow practitioners</strong>
-                            <p>Real-world insights from peers who face the same challenges and opportunities as you.</p>
-                        </div>
-                    </div>
-                    <div class="lh-why-item">
-                        <div class="lh-why-check">&#10003;</div>
-                        <div>
-                            <strong>Exchange real-world experiences</strong>
-                            <p>Share what works, what doesn't, and discover strategies you'd never find in a textbook.</p>
-                        </div>
-                    </div>
-                    <div class="lh-why-item">
-                        <div class="lh-why-check">&#10003;</div>
-                        <div>
-                            <strong>Discuss challenges openly</strong>
-                            <p>Find a trusted space where honest conversations about practice realities are welcomed.</p>
-                        </div>
-                    </div>
-                    <div class="lh-why-item">
-                        <div class="lh-why-check">&#10003;</div>
-                        <div>
-                            <strong>Build trusted relationships</strong>
-                            <p>The professional bonds formed in NFP Circles often become the most valuable of your career.</p>
-                        </div>
-                    </div>
-                    <div class="lh-why-item">
-                        <div class="lh-why-check">&#10003;</div>
-                        <div>
-                            <strong>Stay accountable to professional growth</strong>
-                            <p>Regular meetups keep you motivated, on track, and committed to continuous improvement.</p>
-                        </div>
-                    </div>
-                </div>
+                <ul class="lh-why-list">
+                    <li class="lh-why-item">
+                        <strong>Hear how peers handled the problem in front of you</strong>
+                        <p>Real-world answers from people with nothing to sell you, who face the same week you do.</p>
+                    </li>
+                    <li class="lh-why-item">
+                        <strong>Say the awkward part out loud</strong>
+                        <p>A room that has heard it before, where honest conversation about practice realities is welcome.</p>
+                    </li>
+                    <li class="lh-why-item">
+                        <strong>Build relationships that outlast the conversation</strong>
+                        <p>The professional bonds formed in NFP Circles often become the most valuable of a career.</p>
+                    </li>
+                    <li class="lh-why-item">
+                        <strong>Be the person who made it happen</strong>
+                        <p>A host is the reason the room exists. That is how the profession grows in a city, and how people remember who started it.</p>
+                    </li>
+                </ul>
             </div>
 
-            <div class="lh-why-visual">
-                <div class="lh-quote-block">
-                    <div class="lh-quote-icon" aria-hidden="true">&ldquo;</div>
-                    <p class="lh-quote-text">&ldquo;Technology scales knowledge.<br>Community accelerates growth.&rdquo;</p>
-                    <div class="lh-quote-footer">&#8212;&ensp;NetworkFP Philosophy</div>
-                </div>
+            <aside class="lh-why-visual">
+                <blockquote class="lh-quote-block">
+                    <p class="lh-quote-text">Technology scales knowledge.<br>Community accelerates growth.</p>
+                    <footer class="lh-quote-footer">NetworkFP philosophy</footer>
+                </blockquote>
                 <div class="lh-why-stats">
-                    <div class="lh-why-stat">
-                        <span class="lh-why-stat-num">4x</span>
+                    <p class="lh-why-stat">
+                        <strong class="lh-why-stat-num">4x</strong>
                         <span class="lh-why-stat-lbl">Faster professional growth with peer community</span>
-                    </div>
-                    <div class="lh-why-stat-divider"></div>
-                    <div class="lh-why-stat">
-                        <span class="lh-why-stat-num">87%</span>
+                    </p>
+                    <p class="lh-why-stat">
+                        <strong class="lh-why-stat-num">87%</strong>
                         <span class="lh-why-stat-lbl">Of members credit community for their biggest breakthroughs</span>
-                    </div>
+                    </p>
                 </div>
-            </div>
+            </aside>
         </div>
     </div>
 </section>
 
 
-<!-- ═══════════════════════════════════════════
-     SECTION 4 — THE POWER OF COMMUNITY
-═══════════════════════════════════════════ -->
-<section class="lh-community-section" id="powerCommunity">
+<!-- ═══════════════ SECTION 4 - THE POWER OF COMMUNITY ═══════════════ -->
+<section class="lh-community-section" id="powerCommunity" aria-labelledby="commH">
     <div class="container">
         <div class="lh-section-header">
-            <span class="lh-section-tag">Real People. Real Connections.</span>
-            <h2 class="lh-section-title">The Power of Community</h2>
-            <p class="lh-community-hero-sub">
-                <strong>You are Independent, but Not Alone.</strong>
-            </p>
-            <p class="lh-section-sub">The best ideas, support systems, partnerships, and friendships often emerge when professionals come together consistently. Here is a glimpse of our recent NFP Circles gatherings across India.</p>
+            <h2 class="lh-section-title" id="commH">The Power of Community</h2>
+            <p class="lh-community-hero-sub"><strong>You are Independent, but Not Alone.</strong></p>
+            <p class="lh-section-sub">The best ideas, support systems, partnerships and friendships emerge when professionals come together consistently. Here is a glimpse of recent NFP Circles across India, in rooms members opened themselves. Nothing staged.</p>
         </div>
 
-        <!-- Community Values Row -->
-        <div class="lh-community-values">
-            <div class="lh-cv-item">
-                <span>Peer Learning</span>
-            </div>
-            <div class="lh-cv-divider"></div>
-            <div class="lh-cv-item">
-                <span>Mutual Support</span>
-            </div>
-            <div class="lh-cv-divider"></div>
-            <div class="lh-cv-item">
-                <span>Open Dialogue</span>
-            </div>
-            <div class="lh-cv-divider"></div>
-            <div class="lh-cv-item">
-                <span>Shared Growth</span>
-            </div>
-            <div class="lh-cv-divider"></div>
-            <div class="lh-cv-item">
-                <span>Lasting Bonds</span>
-            </div>
-        </div>
+        <ul class="lh-community-values">
+            <li class="lh-cv-item">Peer learning</li>
+            <li class="lh-cv-item">Mutual support</li>
+            <li class="lh-cv-item">Open dialogue</li>
+            <li class="lh-cv-item">Shared growth</li>
+            <li class="lh-cv-item">Lasting bonds</li>
+        </ul>
     </div>
 
     <div class="lh-community-photos">
-        <div class="lh-edition-viewport" id="editionViewport">
-                <div class="lh-edition-track" id="editionTrack">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 16.12.13.jpeg" alt="NFP Circle meetup photo 1" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 16.12.44.jpeg" alt="NFP Circle meetup photo 2" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 16.13.14.jpeg" alt="NFP Circle meetup photo 3" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 16.13.18.jpeg" alt="NFP Circle meetup photo 4" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 16.13.45.jpeg" alt="NFP Circle meetup photo 5" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 16.13.54.jpeg" alt="NFP Circle meetup photo 6" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 16.13.58.jpeg" alt="NFP Circle meetup photo 7" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 16.14.08.jpeg" alt="NFP Circle meetup photo 8" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 16.14.24.jpeg" alt="NFP Circle meetup photo 9" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 16.59.23.jpeg" alt="NFP Circle meetup photo 10" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 17.51.49.jpeg" alt="NFP Circle meetup photo 11" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 17.52.06.jpeg" alt="NFP Circle meetup photo 12" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 18.01.27.jpeg" alt="NFP Circle meetup photo 13" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 18.01.54.jpeg" alt="NFP Circle meetup photo 14" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 18.18.57.jpeg" alt="NFP Circle meetup photo 15" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 18.28.51.jpeg" alt="NFP Circle meetup photo 16" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 18.30.05.jpeg" alt="NFP Circle meetup photo 17" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 19.30.40.jpeg" alt="NFP Circle meetup photo 18" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 19.56.57.jpeg" alt="NFP Circle meetup photo 19" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-05 at 22.12.59.jpeg" alt="NFP Circle meetup photo 20" loading="lazy" onclick="openEditionLightbox(this)">
-                    <img src="Images/WhatsApp Image 2026-08-06 at 09.00.59.jpeg" alt="NFP Circle meetup photo 21" loading="lazy" onclick="openEditionLightbox(this)">
-                </div>
-            </div>
+        <div class="lh-edition-grid" id="editionTrack">
+            <button type="button" class="lh-ph-item" onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-16-12-13.webp" width="900" height="675" loading="eager" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 1"></button>
+            <button type="button" class="lh-ph-item" onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-16-12-44.webp" width="900" height="675" loading="eager" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 2"></button>
+            <button type="button" class="lh-ph-item" onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-16-13-14.webp" width="900" height="675" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 3"></button>
+            <button type="button" class="lh-ph-item" onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-16-13-18.webp" width="900" height="675" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 4"></button>
+            <button type="button" class="lh-ph-item" onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-16-13-45.webp" width="900" height="675" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 5"></button>
+            <button type="button" class="lh-ph-item" onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-16-13-54.webp" width="900" height="675" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 6"></button>
+            <button type="button" class="lh-ph-item" hidden onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-16-13-58.webp" width="900" height="675" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 7"></button>
+            <button type="button" class="lh-ph-item" hidden onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-16-14-08.webp" width="900" height="675" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 8"></button>
+            <button type="button" class="lh-ph-item" hidden onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-16-14-24.webp" width="900" height="675" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 9"></button>
+            <button type="button" class="lh-ph-item" hidden onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-16-59-23.webp" width="900" height="1200" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 10"></button>
+            <button type="button" class="lh-ph-item" hidden onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-17-51-49.webp" width="900" height="675" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 11"></button>
+            <button type="button" class="lh-ph-item" hidden onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-17-52-06.webp" width="900" height="675" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 12"></button>
+            <button type="button" class="lh-ph-item" hidden onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-18-01-27.webp" width="900" height="675" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 13"></button>
+            <button type="button" class="lh-ph-item" hidden onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-18-01-54.webp" width="900" height="675" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 14"></button>
+            <button type="button" class="lh-ph-item" hidden onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-18-18-57.webp" width="900" height="1200" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 15"></button>
+            <button type="button" class="lh-ph-item" hidden onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-18-28-51.webp" width="900" height="675" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 16"></button>
+            <button type="button" class="lh-ph-item" hidden onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-18-30-05.webp" width="900" height="675" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 17"></button>
+            <button type="button" class="lh-ph-item" hidden onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-19-30-40.webp" width="900" height="675" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 18"></button>
+            <button type="button" class="lh-ph-item" hidden onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-19-56-57.webp" width="900" height="675" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 19"></button>
+            <button type="button" class="lh-ph-item" hidden onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-05-at-22-12-59.webp" width="900" height="675" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 20"></button>
+            <button type="button" class="lh-ph-item" hidden onclick="openLightboxFrom(this)"><img src="Images/opt/whatsapp-image-2026-08-06-at-09-00-59.webp" width="900" height="675" loading="lazy" decoding="async" alt="Personal Finance Professionals talking at an NFP Circle meetup, photograph 21"></button>
+        </div>
+        <p class="lh-ph-more"><button type="button" class="lh-link" id="phMore">Show more photographs</button></p>
     </div>
 </section>
 
 
-<!-- ═══════════════════════════════════════════
-     SECTION 4B — LAST EDITION PHOTOS
-═══════════════════════════════════════════ -->
-<!-- Edition Photo Lightbox -->
-<div class="lh-edition-lightbox" id="editionLightbox" onclick="closeEditionLightbox(event)">
-    <button class="lh-edition-lightbox-close" onclick="closeEditionLightbox(event)" aria-label="Close photo">&times;</button>
-    <img id="editionLightboxImg" src="" alt="">
-</div>
-
-
-<!-- ═══════════════════════════════════════════
-     SECTION 4C — NEXT CIRCLE CTA
-═══════════════════════════════════════════ -->
-<section class="lh-next-circle-section" id="nextCircle">
+<!-- ═══════════════ SECTION 4C - NEXT CIRCLE ═══════════════ -->
+<section class="lh-next-circle-section" id="nextCircle" aria-labelledby="nextH">
     <div class="container">
         <div class="lh-next-circle-card">
-            <span class="lh-section-tag">Mark Your Calendar</span>
-            <h2 class="lh-next-circle-title">The Next NFP Circle is on 28 April 2027</h2>
-            <p class="lh-next-circle-sub">Circles run every quarter, on the last Wednesday of April, July and October. Step up and host your city's next gathering, or bring your peers along as a participant — either way, be part of it.</p>
+            <h2 class="lh-next-circle-title" id="nextH">The Next NFP Circle</h2>
+            <p class="lh-next-circle-date"><span class="js-next-long">28th April 2027</span></p>
+            <p class="lh-next-circle-sub">Circles run three times a year, on the last Wednesday of April, July and October. If you would rather attend one than host it this time, find the Circle nearest you.</p>
             <div class="lh-next-circle-actions">
-                <button class="btn-primary btn-lg lh-cta-primary" onclick="scrollToSection('becomeLeader')">Apply to Host a Circle &rarr;</button>
-                <a class="btn-outline btn-lg" href="../participant/">Find a Circle</a>
+                <a class="btn-outline btn-lg" href="../participant/">Find a Circle near me</a>
             </div>
         </div>
     </div>
 </section>
 
 
-<!-- ═══════════════════════════════════════════
-     SECTION 5 — WHO ARE LOCAL HUBS BUILT FOR?
-═══════════════════════════════════════════ -->
-<section class="lh-for-section" id="builtForMembers">
+<!-- ═══════════════ SECTION 5 - WHO CAN JOIN? ═══════════════ -->
+<section class="lh-for-section" id="builtForMembers" aria-labelledby="forH">
+    <div class="container">
+        <div class="lh-for-layout">
+            <div class="lh-for-copy">
+                <h2 class="lh-section-title" id="forH">Who Can Join?</h2>
+                <p class="lh-for-lead">A Circle is for people already inside the NetworkFP community, so the room can get past introductions. The same two routes apply whether you host the evening or attend it.</p>
+
+                <dl class="lh-for-routes">
+                    <div class="lh-for-route">
+                        <dt>
+                            <img src="Images/opt/nfp-pro-membership.webp" width="64" height="64" alt="" loading="lazy" decoding="async" class="lh-for-mark">
+                            Active NFP ProMembers
+                        </dt>
+                        <dd>Members currently engaged with the NetworkFP ecosystem. <a class="lh-link" href="https://networkfp.com/promembership/" target="_blank" rel="noopener">What ProMembership is</a></dd>
+                    </div>
+                    <div class="lh-for-route">
+                        <dt>
+                            <img src="Images/opt/qpfp-logo.webp" width="64" height="64" alt="" loading="lazy" decoding="async" class="lh-for-mark">
+                            QPFP&reg; certificants
+                        </dt>
+                        <dd>Holders of India's Qualified Personal Finance Professional certification. <a class="lh-link" href="https://www.networkfp.com/qpfp" target="_blank" rel="noopener">What QPFP is</a></dd>
+                    </div>
+                </dl>
+
+                <p class="lh-for-note">Not a member yet? <a class="lh-link" href="https://www.networkfp.com" target="_blank" rel="noopener">Start with a free NetworkFP account</a> and join India's community of Personal Finance Professionals.</p>
+            </div>
+
+            <aside class="lh-for-ask" aria-labelledby="askH">
+                <h3 id="askH">The things hosts actually ask</h3>
+                <dl class="lh-qa">
+                    <dt>Does hosting cost anything?</dt>
+                    <dd>No. There is no fee to apply and no fee to attend. You provide the room; nobody is charged for the evening.</dd>
+                    <dt>Am I committing to every edition?</dt>
+                    <dd>No. The application asks how often you are willing to host, and one edition is a valid answer.</dd>
+                    <dt>Do I have to run a session?</dt>
+                    <dd>No. There is no agenda to prepare and no speaker to book. You open the room; the conversation is the programme.</dd>
+                    <dt>How many people will come?</dt>
+                    <dd>You set the capacity on the form, from 5 to 15. Members register against your Circle and NetworkFP reviews each one before you see them.</dd>
+                </dl>
+            </aside>
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══════════════ SECTION 6 - WHAT IT MEANS ═══════════════ -->
+<section class="lh-means-section" id="whatItMeans" aria-labelledby="meansH">
     <div class="container">
         <div class="lh-section-header">
-            <span class="lh-section-tag">Eligibility</span>
-            <h2 class="lh-section-title">Who Can Join?</h2>
+            <h2 class="lh-section-title" id="meansH">What Does It Mean to Be Part of a Circle?</h2>
+            <p class="lh-section-sub">Being part of an NFP Circle is a commitment to yourself, your peers and the profession.</p>
         </div>
 
-        <div class="lh-for-cards">
-            <div class="lh-for-card">
-                <a class="lh-for-card-link" href="https://networkfp.com/promembership/" target="_blank" rel="noopener">
-                    <div class="lh-for-icon"><img src="Images/NFP PRO Membership.png" alt="NFP ProMembership" class="lh-for-img"></div>
-                    <h3>Active NFP Members</h3>
-                    <p>ProMembers actively engaged with the NetworkFP ecosystem.</p>
-                </a>
-                <div class="lh-for-tag">Eligible</div>
-                <div class="lh-for-alt">
-                    <span class="lh-for-alt-label">Not eligible?</span>
-                    <a class="lh-for-alt-btn" href="https://networkfp.com/promembership/" target="_blank" rel="noopener">Explore Membership</a>
-                </div>
-            </div>
-            <div class="lh-for-card">
-                <a class="lh-for-card-link" href="https://www.networkfp.com/qpfp" target="_blank" rel="noopener">
-                    <div class="lh-for-icon"><img src="Images/QPFP logo.png" alt="QPFP Certificant" class="lh-for-img"></div>
-                    <h3>QPFP Certificants</h3>
-                    <p>Professionals holding India's premier Personal Finance Professional certification.</p>
-                </a>
-                <div class="lh-for-tag">Eligible</div>
-                <div class="lh-for-alt">
-                    <span class="lh-for-alt-label">Not eligible?</span>
-                    <a class="lh-for-alt-btn" href="https://www.networkfp.com/qpfp" target="_blank" rel="noopener">Explore QPFP</a>
-                </div>
-            </div>
-        </div>
-
-        <p class="lh-for-note">Not yet a member? <a href="https://www.networkfp.com" target="_blank" rel="noopener" class="lh-link">Explore NetworkFP Membership</a> to join India's most trusted community of Personal Finance Professionals.</p>
+        <ul class="lh-means-list">
+            <li class="lh-means-item">
+                <h3>Committed to learning</h3>
+                <p>Learn continuously with peers who face the same challenges and opportunities. Every evening is an investment in your own practice, not only in someone else's.</p>
+            </li>
+            <li class="lh-means-item">
+                <h3>Three evenings a year</h3>
+                <p>Meet the members in your region on the last Wednesday of April, July and October. Consistent, dated gatherings that build real relationships over time.</p>
+            </li>
+            <li class="lh-means-item">
+                <h3>Buddy and mentor support</h3>
+                <p>Be open to learning, to mentoring and to being mentored. Give what you have. Receive what you need.</p>
+            </li>
+        </ul>
     </div>
 </section>
 
 
-<!-- ═══════════════════════════════════════════
-     SECTION 6 — WHAT DOES IT MEAN TO BE PART OF A HUB?
-═══════════════════════════════════════════ -->
-<section class="lh-means-section" id="whatItMeans">
-    <div class="container">
-        <div class="lh-section-header">
-            <span class="lh-section-tag">Circle Membership</span>
-            <h2 class="lh-section-title">What Does It Mean to Be Part of a Circle?</h2>
-            <p class="lh-section-sub">Being part of an NFP Circle is a commitment to yourself, your peers, and the profession.</p>
-        </div>
-
-        <div class="lh-means-grid">
-            <div class="lh-means-card">
-                <div class="lh-means-num">01</div>
-                <div class="lh-means-icon">📚</div>
-                <h3>Committed to Learning</h3>
-                <p>Learn continuously with peers who face similar challenges and opportunities. Every session is an investment in your professional future.</p>
-            </div>
-            <div class="lh-means-card lh-means-card-accent">
-                <div class="lh-means-num">02</div>
-                <div class="lh-means-icon">📅</div>
-                <h3>Quarterly Meetups</h3>
-                <p>Meet at least once every quarter with members in your region. Consistent, structured gatherings that build real relationships over time.</p>
-            </div>
-            <div class="lh-means-card">
-                <div class="lh-means-num">03</div>
-                <div class="lh-means-icon">🤝</div>
-                <h3>Buddy &amp; Mentor Support</h3>
-                <p>Be open to learning, mentoring, and being mentored as part of the community. Give what you have. Receive what you need.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-
-<!-- ═══════════════════════════════════════════
-     SECTION 7 — WHERE CAN A HUB BE CREATED?
-═══════════════════════════════════════════ -->
-<section class="lh-where-section" id="whereHubs">
+<!-- ═══════════════ SECTION 7 - WHERE CAN A CIRCLE BE STARTED? ═══════════════ -->
+<section class="lh-where-section" id="whereHubs" aria-labelledby="whereH">
     <div class="container">
         <div class="lh-where-layout">
             <div class="lh-where-content">
-                <span class="lh-section-tag">Coverage</span>
-                <h2 class="lh-section-title">Where Can an NFP Circle Be Started?</h2>
-                <p class="lh-where-lead">An NFP Circle can be started in any city, region, or locality that has at least <strong>5 active NetworkFP Members.</strong></p>
-                <p class="lh-where-sub">The goal is to ensure every financial planner in India, no matter where they are, has access to a supportive local community.</p>
+                <h2 class="lh-section-title" id="whereH">Where Can an NFP Circle Be Started?</h2>
+                <p class="lh-where-lead">In any city, region or locality with at least <strong>5 active NetworkFP members.</strong></p>
+                <p class="lh-where-sub">The goal is that every financial planner in India, wherever they are, has a local community within reach.</p>
 
-                <div class="lh-city-grid">
-                    <span class="lh-city-chip">Mumbai</span>
-                    <span class="lh-city-chip">Pune</span>
-                    <span class="lh-city-chip">Bengaluru</span>
-                    <span class="lh-city-chip">Chennai</span>
-                    <span class="lh-city-chip">Hyderabad</span>
-                    <span class="lh-city-chip">Delhi NCR</span>
-                    <span class="lh-city-chip">Ahmedabad</span>
-                    <span class="lh-city-chip">Kolkata</span>
-                    <span class="lh-city-chip">Jaipur</span>
-                    <span class="lh-city-chip">Kochi</span>
-                    <span class="lh-city-chip">Chandigarh</span>
-                    <span class="lh-city-chip lh-city-chip-more">+ Your City</span>
-                </div>
+                <ul class="lh-city-grid">
+                    <li class="lh-city-chip">Mumbai</li>
+                    <li class="lh-city-chip">Pune</li>
+                    <li class="lh-city-chip">Bengaluru</li>
+                    <li class="lh-city-chip">Chennai</li>
+                    <li class="lh-city-chip">Hyderabad</li>
+                    <li class="lh-city-chip">Delhi NCR</li>
+                    <li class="lh-city-chip">Ahmedabad</li>
+                    <li class="lh-city-chip">Kolkata</li>
+                    <li class="lh-city-chip">Jaipur</li>
+                    <li class="lh-city-chip">Kochi</li>
+                    <li class="lh-city-chip">Chandigarh</li>
+                    <li class="lh-city-chip lh-city-chip-more">Your city</li>
+                </ul>
 
-                <p class="lh-where-note">These are examples only. Any city or locality with 5+ active members can start a Circle.</p>
+                <p class="lh-where-note">These are examples only. Any city or locality with five or more active members can start a Circle.</p>
             </div>
 
             <div class="lh-where-visual">
                 <div class="lh-growth-card">
-                    <h3>A Growing Network</h3>
-                    <p>Each new hub expands our collective reach, bringing financial wellness closer to every family in India.</p>
-                    <div class="lh-growth-bar-wrap">
-                        <div class="lh-growth-bar-label">
-                            <span>Progress to 100 Circles</span>
-                            <span class="lh-growth-pct" id="lhGrowthPct">&hellip;</span>
-                        </div>
-                        <div class="lh-growth-bar-track">
-                            <div class="lh-growth-bar-fill" id="lhGrowthBarFill"></div>
-                        </div>
-                    </div>
-                    <div class="lh-growth-milestones" id="lhGrowthMilestones">
-                        <div class="lh-milestone" data-milestone="launched">
-                            <span class="lh-ms-dot"></span>
-                            <span>Program Launched</span>
-                        </div>
-                        <div class="lh-milestone" data-milestone="applicationsOpen">
-                            <span class="lh-ms-dot"></span>
-                            <span>Circle Host Applications Open</span>
-                        </div>
-                        <div class="lh-milestone" data-milestone="hundredCircles">
-                            <span class="lh-ms-dot"></span>
-                            <span>100 Circles Established</span>
-                        </div>
-                        <div class="lh-milestone" data-milestone="memberPortal">
-                            <span class="lh-ms-dot"></span>
-                            <span>Member Join Portal Opens</span>
-                        </div>
-                    </div>
+                    <h3>A growing network</h3>
+                    <p>Every new Circle widens the reach, bringing financial wellbeing closer to another family in India. These two figures come from the Circle register, not from a brochure.</p>
+                    <p class="lh-growth-figures">
+                        <span><strong class="lh-gf-num" id="lhCirclesCount">&ndash;</strong><span class="lh-gf-lbl">Circles approved so far</span></span>
+                        <span><strong class="lh-gf-num" id="lhCitiesCount">&ndash;</strong><span class="lh-gf-lbl">Cities they have run in</span></span>
+                    </p>
+                    <ul class="lh-growth-milestones" id="lhGrowthMilestones">
+                        <li class="lh-milestone" data-milestone="launched">
+                            <span class="lh-ms-dot" aria-hidden="true"></span>Programme launched
+                        </li>
+                        <li class="lh-milestone" data-milestone="applicationsOpen">
+                            <span class="lh-ms-dot" aria-hidden="true"></span>Circle host applications open
+                        </li>
+                        <li class="lh-milestone" data-milestone="hundredCircles">
+                            <span class="lh-ms-dot" aria-hidden="true"></span>100 Circles established
+                        </li>
+                        <li class="lh-milestone" data-milestone="memberPortal">
+                            <span class="lh-ms-dot" aria-hidden="true"></span>Member join portal open
+                        </li>
+                    </ul>
                 </div>
             </div>
         </div>
@@ -548,106 +440,80 @@
 </section>
 
 
-<!-- ═══════════════════════════════════════════
-     SECTION 8 — BECOME A HUB LEADER
-═══════════════════════════════════════════ -->
-<section class="lh-leader-section" id="becomeLeader">
-    <div class="lh-leader-bg">
-        <div class="lh-leader-glow"></div>
-    </div>
+<!-- ═══════════════ SECTION 8 - BECOME A CIRCLE HOST ═══════════════ -->
+<section class="lh-leader-section" id="becomeLeader" aria-labelledby="leadH">
     <div class="container">
         <div class="lh-section-header">
-            <span class="lh-section-tag lh-tag-light">Circle Hosting</span>
-            <h2 class="lh-section-title lh-title-light">Lead Your Local Community</h2>
-            <p class="lh-section-sub lh-sub-light">Help bring members together, facilitate learning, and strengthen the profession in your region.</p>
+            <h2 class="lh-section-title" id="leadH">Lead Your Local Community</h2>
+            <p class="lh-section-sub">Help bring members together, make the conversation possible, and strengthen the profession in your region.</p>
         </div>
 
-        <div class="lh-leader-eligibility">
-            <h3 class="lh-elig-heading">Eligibility Criteria</h3>
-            <div class="lh-elig-cards">
-                <div class="lh-elig-card">
-                    <div class="lh-elig-num">01</div>
-                    <h4>Minimum 1 Year</h4>
-                    <p>At least 1 year of active NetworkFP Membership, demonstrating commitment to the profession.</p>
-                </div>
-                <div class="lh-elig-card">
-                    <div class="lh-elig-num">02</div>
-                    <h4>Office Space Ready</h4>
-                    <p>Has an office or venue capable of hosting at least 4 Personal Finance Professionals comfortably.</p>
-                </div>
-                <div class="lh-elig-card">
-                    <div class="lh-elig-num">03</div>
-                    <h4>Believes in Community</h4>
-                    <p>Genuinely believes in the power of community and is committed to showing up consistently for peers.</p>
-                </div>
-            </div>
-        </div>
+        <h3 class="lh-elig-heading">Eligibility criteria</h3>
+        <ol class="lh-elig-list">
+            <li class="lh-elig-item">
+                <h4>Minimum one year</h4>
+                <p>At least one year of active NetworkFP membership, showing a commitment to the profession.</p>
+            </li>
+            <li class="lh-elig-item">
+                <h4>A space that is ready</h4>
+                <p>An office or venue that can comfortably seat at least four Personal Finance Professionals.</p>
+            </li>
+            <li class="lh-elig-item">
+                <h4>You believe in community</h4>
+                <p>You genuinely believe in what a room of peers can do, and you will show up for them consistently.</p>
+            </li>
+        </ol>
 
         <div class="lh-leader-cta-wrap">
             <p class="lh-leader-cta-copy">Ready to lead? Your community needs you.</p>
-            <button class="btn-primary btn-lg lh-apply-btn" onclick="showSection('registration')">
-                Apply to Host a Circle &rarr;
-            </button>
-            <p class="lh-apply-note">No fee. Takes less than 2 minutes. Review within 2&ndash;3 business days.</p>
+            <button class="btn-primary btn-lg lh-apply-btn" onclick="showSection('registration')">Apply to Host a Circle &rarr;</button>
+            <p class="lh-apply-note">No fee. Two steps, a couple of minutes. NetworkFP reviews applications within two to three business days, and applying does not guarantee selection.</p>
         </div>
     </div>
 </section>
 
 
-<!-- ═══════════════════════════════════════════
-     SECTION 10 — FINAL COMMUNITY CTA
-═══════════════════════════════════════════ -->
-<section class="lh-final-cta" id="finalCta">
-    <div class="lh-final-bg">
-        <div class="lh-final-glow lh-final-glow-1"></div>
-        <div class="lh-final-glow lh-final-glow-2"></div>
-    </div>
+<!-- ═══════════════ SECTION 10 - CLOSING ═══════════════ -->
+<section class="lh-final-cta" id="finalCta" aria-labelledby="finalH">
     <div class="container">
         <div class="lh-final-inner">
-            <span class="lh-final-eyebrow">The NetworkFP Promise</span>
-            <h2 class="lh-final-title">Together, We Grow Stronger.</h2>
-            <p class="lh-final-desc">NFP Circles are more than meetings. They are communities of professionals committed to helping each other succeed while advancing financial wellbeing for every family.</p>
-            <div class="lh-final-actions">
-                <button class="lh-final-btn-primary" onclick="scrollToSection('becomeLeader')">
-                    Apply to Host a Circle &rarr;
-                </button>
-            </div>
+            <h2 class="lh-final-title" id="finalH">Together, We Grow Stronger.</h2>
+            <p class="lh-final-desc">NFP Circles are more than meetings. They are communities of professionals committed to helping each other succeed, while advancing financial wellbeing for every family. One of them starts when you open your door.</p>
+            <button class="btn-primary btn-lg" onclick="scrollToSection('becomeLeader')">Apply to Host a Circle &rarr;</button>
         </div>
     </div>
 </section>
 
 
-<!-- Footer -->
+<!-- ══════════════════ FOOTER ══════════════════ -->
 <footer class="footer">
     <div class="container">
         <div class="footer-grid">
             <div class="footer-brand">
-                <div class="footer-logo">
-                    <img src="Images/NetworkFP Logo White.svg" alt="NetworkFP" class="logo-img logo-img-footer">
-                </div>
-                <p>India's most trusted career-accelerator for Personal Finance Professionals — built on Competency, Credibility, and Community. 22,000+ PFPs. 150+ cities. One mission: Financial Wellbeing for Every Family.</p>
+                <img src="Images/NetworkFP Logo White.svg" width="160" height="49" alt="NetworkFP" class="logo-img logo-img-footer" loading="lazy">
+                <p>India's most trusted career accelerator for Personal Finance Professionals - built on Competency, Credibility and Community. 22,000+ PFPs. 150+ cities. One mission: Financial Wellbeing for Every Family.</p>
                 <div class="footer-social">
-                    <a class="fs-icon" href="https://www.linkedin.com/company/networkfp" target="_blank" rel="noopener" title="LinkedIn">in</a>
-                    <a class="fs-icon" href="https://twitter.com/networkfp" target="_blank" rel="noopener" title="Twitter / X">𝕏</a>
-                    <a class="fs-icon" href="https://www.youtube.com/@networkfp." target="_blank" rel="noopener" title="YouTube">▶</a>
+                    <a class="fs-icon" href="https://www.linkedin.com/company/networkfp" target="_blank" rel="noopener"><span class="sr">NetworkFP on </span>LinkedIn</a>
+                    <a class="fs-icon" href="https://twitter.com/networkfp" target="_blank" rel="noopener"><span class="sr">NetworkFP on </span>X</a>
+                    <a class="fs-icon" href="https://www.youtube.com/@networkfp." target="_blank" rel="noopener"><span class="sr">NetworkFP on </span>YouTube</a>
                 </div>
             </div>
-            <div class="footer-col">
-                <h3>NFP Circles</h3>
-                <a onclick="scrollToSection('whatAreHubs')">What Are NFP Circles?</a>
-                <a onclick="scrollToSection('whyLocalHubs')">Why NFP Circles?</a>
-                <a onclick="scrollToSection('powerCommunity')">Power of Community</a>
-                <a onclick="scrollToSection('becomeLeader')">Host a Circle</a>
-            </div>
-            <div class="footer-col">
-                <h3>NetworkFP Programs</h3>
+            <nav class="footer-col" aria-label="NFP Circles">
+                <h2>NFP Circles</h2>
+                <a href="#whatAreHubs">What Are NFP Circles?</a>
+                <a href="#whyLocalHubs">Why NFP Circles?</a>
+                <a href="#powerCommunity">Power of Community</a>
+                <a href="../participant/">Find a Circle</a>
+            </nav>
+            <nav class="footer-col" aria-label="NetworkFP programmes">
+                <h2>NetworkFP Programs</h2>
                 <a href="https://www.networkfp.com/qpfp" target="_blank" rel="noopener">QPFP&reg; Certification</a>
                 <a href="https://networkfp.com/promembership/" target="_blank" rel="noopener">ProMembership</a>
                 <a href="https://networkfp.com/national/" target="_blank" rel="noopener">NFP National Summit</a>
                 <a href="https://www.networkfp.com" target="_blank" rel="noopener">Free Basic Account</a>
-            </div>
+            </nav>
             <div class="footer-col">
-                <h3>Contact Us</h3>
+                <h2>Contact Us</h2>
                 <a href="mailto:circles@networkfp.com">circles@networkfp.com</a>
                 <a href="https://www.networkfp.com" target="_blank" rel="noopener">www.networkfp.com</a>
                 <p>Mumbai, Maharashtra</p>
@@ -655,47 +521,43 @@
             </div>
         </div>
         <div class="footer-bottom">
-            <p>&copy; 2026 NetworkFP. All rights reserved. | NFP Circles — India's Community of Personal Finance Professionals</p>
-            <div class="footer-bottom-links">
-                <a href="#">Privacy Policy</a>
-                <a href="#">Terms of Use</a>
-            </div>
+            <p>&copy; 2026 NetworkFP. All rights reserved. NFP Circles - India's community of Personal Finance Professionals.</p>
         </div>
     </div>
 </footer>
 </section><!-- /#landing -->
 
 
-<!-- ══════════════════ REGISTRATION ══════════════════ -->
+<!-- ══════════════════ HOST APPLICATION ══════════════════ -->
 <section id="registration" class="page">
     <div class="page-topbar">
-        <button class="btn-back" onclick="showSection('landing')">&larr; Back to Home</button>
-    </div>
-    <!-- Shown instead of the application form whenever an admin closes Hub Leader applications -->
-    <div class="reg-closed-screen" id="hubClosedScreen" style="display:none;">
-        <header class="rcs-header">
-            <span class="rcs-pill">28 APR 2027</span>
-        </header>
-        <div class="rcs-main">
-            <h2 class="rcs-title fade-in">Thanks for leading the way!</h2>
-            <p class="rcs-sub fade-in">Circle Host applications for this edition have closed. We'll be in touch with next steps &mdash; see you at the next NFP Circle on <span class="js-next-long">28th April 2027</span>.</p>
+        <div class="container page-topbar-in">
+            <button class="btn-back" onclick="showSection('landing')">&larr; Back to Home</button>
+            <span class="mode-chip">Apply to Host a Circle</span>
         </div>
     </div>
+
+    <!-- Shown instead of the application form whenever an admin closes host applications -->
+    <div class="reg-closed-screen" id="hubClosedScreen" style="display:none;">
+        <div class="container">
+            <p class="rcs-pill">28 APR 2027</p>
+            <h2 class="rcs-title">Host applications have closed for this edition</h2>
+            <p class="rcs-sub">Thanks for stepping up. The next NFP Circle is on <span class="js-next-long">28th April 2027</span> - come back when applications reopen, or <a class="lh-link" href="../participant/">find a Circle to attend</a>.</p>
+        </div>
+    </div>
+
     <div class="reg-wrapper" id="hubOpenUI">
         <div class="reg-sidebar">
             <h3>Circle Host Program</h3>
-            <p>Complete the 2-step application to become an official NFP Circle Host — and join a community of 22,000+ Personal Finance Professionals committed to a Client First India.</p>
-            <div class="rs-checklist">
-                <div class="rs-check active" id="rsCheck1"><span class="rsc-num">1</span><span>Personal Details</span></div>
-                <div class="rs-line" id="rsLine1"></div>
-                <div class="rs-check" id="rsCheck2"><span class="rsc-num">2</span><span>Circle / Venue Details</span></div>
-                <div class="rs-line" id="rsLine2"></div>
-                <div class="rs-check" id="rsCheck3"><span class="rsc-num">&#10003;</span><span>Submit Application</span></div>
-            </div>
-            <div class="rs-note">
-                <strong>Need help?</strong><br>
-                circles@networkfp.com
-            </div>
+            <p>A two-step application to become an official NFP Circle Host, and to join a community of 22,000+ Personal Finance Professionals committed to a Client First India.</p>
+            <ol class="rs-checklist">
+                <li class="rs-check active" id="rsCheck1"><span class="rsc-num" aria-hidden="true">1</span>Personal details</li>
+                <li class="rs-line" id="rsLine1" aria-hidden="true"></li>
+                <li class="rs-check" id="rsCheck2"><span class="rsc-num" aria-hidden="true">2</span>Circle and venue details</li>
+                <li class="rs-line" id="rsLine2" aria-hidden="true"></li>
+                <li class="rs-check" id="rsCheck3"><span class="rsc-num" aria-hidden="true">&#10003;</span>Submit application</li>
+            </ol>
+            <p class="rs-note"><strong>Need help?</strong><br><a href="mailto:circles@networkfp.com">circles@networkfp.com</a></p>
         </div>
 
         <div class="reg-form-area">
@@ -704,40 +566,39 @@
                 <div class="form-step-header">
                     <span class="step-chip">Step 1 of 2</span>
                     <h2>Personal Details</h2>
-                    <p>Please provide your personal and membership information.</p>
+                    <p>Your personal and membership information.</p>
                 </div>
                 <div class="form-grid">
                     <div class="form-group full">
-                        <label for="fullName">Full Name <span class="req">*</span></label>
-                        <input type="text" id="fullName" class="form-input" placeholder="As registered with NFP" autocomplete="name">
-                        <span class="err-msg" id="fullNameErr"></span>
+                        <label for="fullName">Full name <span class="req" aria-hidden="true">*</span><span class="sr">(required)</span></label>
+                        <input type="text" id="fullName" class="form-input" placeholder="As registered with NFP" autocomplete="name" aria-describedby="fullNameErr">
+                        <span class="err-msg" id="fullNameErr" role="alert"></span>
                     </div>
                     <div class="form-group">
-                        <label for="email">Email ID <span class="req">*</span></label>
-                        <input type="email" id="email" class="form-input" placeholder="your@email.com" autocomplete="email">
-                        <span class="err-msg" id="emailErr"></span>
+                        <label for="email">Email <span class="req" aria-hidden="true">*</span><span class="sr">(required)</span></label>
+                        <input type="email" id="email" class="form-input" autocomplete="email" aria-describedby="emailErr">
+                        <span class="err-msg" id="emailErr" role="alert"></span>
                     </div>
                     <div class="form-group">
-                        <label for="mobile">Mobile Number <span class="req">*</span></label>
-                        <input type="tel" id="mobile" class="form-input" placeholder="10-digit mobile number" maxlength="10" autocomplete="tel">
-                        <span class="err-msg" id="mobileErr"></span>
+                        <label for="mobile">Mobile number <span class="req" aria-hidden="true">*</span><span class="sr">(required)</span></label>
+                        <input type="tel" id="mobile" class="form-input" maxlength="10" autocomplete="tel-national" inputmode="numeric" aria-describedby="mobileHint mobileErr">
+                        <span class="hint-msg" id="mobileHint">10 digits, no country code.</span>
+                        <span class="err-msg" id="mobileErr" role="alert"></span>
                     </div>
                     <div class="form-group full">
-                        <label for="membership">Membership Type <span class="req">*</span></label>
-                        <div class="select-wrap">
-                            <select id="membership" class="form-input">
-                                <option value="">-- Select Membership Type --</option>
-                                <option value="NFP ProMember">NFP ProMember</option>
-                                <option value="QPFP ProMember">QPFP ProMember</option>
-                                <option value="Only QPFP">Only QPFP</option>
-                                <option value="Provisional Member">Provisional Member</option>
-                            </select>
-                        </div>
-                        <span class="err-msg" id="membershipErr"></span>
+                        <label for="membership">Membership type <span class="req" aria-hidden="true">*</span><span class="sr">(required)</span></label>
+                        <select id="membership" class="form-input" aria-describedby="membershipErr">
+                            <option value="">Select membership type</option>
+                            <option value="NFP ProMember">NFP ProMember</option>
+                            <option value="QPFP ProMember">QPFP ProMember</option>
+                            <option value="Only QPFP">Only QPFP</option>
+                            <option value="Provisional Member">Provisional Member</option>
+                        </select>
+                        <span class="err-msg" id="membershipErr" role="alert"></span>
                     </div>
                 </div>
                 <div class="form-actions">
-                    <button class="btn-primary" onclick="validateStep1()">Continue to Step 2 &rarr;</button>
+                    <button class="btn-primary" onclick="validateStep1()">Continue to step 2 &rarr;</button>
                 </div>
             </div>
 
@@ -745,155 +606,96 @@
             <div class="form-step hidden" id="step2">
                 <div class="form-step-header">
                     <span class="step-chip">Step 2 of 2</span>
-                    <h2>Circle / Venue Details</h2>
-                    <p>Tell us about the space where you plan to bring members together.</p>
+                    <h2>Circle and Venue Details</h2>
+                    <p>The space where you plan to bring members together.</p>
                 </div>
                 <div class="form-grid">
                     <div class="form-group">
-                        <label for="city">City <span class="req">*</span></label>
-                        <div class="select-wrap">
-                            <select id="city" class="form-input">
-                                <option value="">-- Select Your City --</option>
-                                <option>Agartala</option><option>Agra</option><option>Ahmedabad</option><option>Ajmer</option>
-                                <option>Akola</option><option>Aligarh</option><option>Alwar</option><option>Ambattur</option>
-                                <option>Amravati</option><option>Amritsar</option><option>Anand</option><option>Anantapur</option>
-                                <option>Asansol</option><option>Aurangabad</option><option>Aizawl</option><option>Bareilly</option>
-                                <option>Belagavi</option><option>Bengaluru</option><option>Bharuch</option><option>Bhavnagar</option>
-                                <option>Bhilai</option><option>Bhiwandi</option><option>Bhopal</option><option>Bhubaneswar</option>
-                                <option>Bikaner</option><option>Bilaspur</option><option>Bokaro</option><option>Chandigarh</option>
-                                <option>Chennai</option><option>Coimbatore</option><option>Cuttack</option><option>Darbhanga</option>
-                                <option>Davanagere</option><option>Dehradun</option><option>Delhi</option><option>Dhanbad</option>
-                                <option>Dharamshala</option><option>Durg</option><option>Durgapur</option><option>Ernakulam</option>
-                                <option>Erode</option><option>Faridabad</option><option>Firozabad</option><option>Gandhinagar</option>
-                                <option>Gangtok</option><option>Gaya</option><option>Ghaziabad</option><option>Gorakhpur</option>
-                                <option>Gulbarga (Kalaburagi)</option><option>Guntur</option><option>Gurgaon (Gurugram)</option>
-                                <option>Guwahati</option><option>Gwalior</option><option>Haridwar</option><option>Hisar</option>
-                                <option>Howrah</option><option>Hubballi</option><option>Hyderabad</option><option>Imphal</option>
-                                <option>Indore</option><option>Itanagar</option><option>Jabalpur</option><option>Jaipur</option>
-                                <option>Jalandhar</option><option>Jalgaon</option><option>Jamnagar</option><option>Jamshedpur</option>
-                                <option>Jammu</option><option>Jhansi</option><option>Jodhpur</option><option>Junagadh</option>
-                                <option>Kalyan-Dombivli</option><option>Kanpur</option><option>Karimnagar</option><option>Karnal</option>
-                                <option>Kochi</option><option>Kohima</option><option>Kolhapur</option><option>Kolkata</option>
-                                <option>Kollam</option><option>Korba</option><option>Kota</option><option>Kozhikode</option>
-                                <option>Kurnool</option><option>Lucknow</option><option>Ludhiana</option><option>Loni</option>
-                                <option>Madurai</option><option>Maheshtala</option><option>Malegaon</option><option>Mangalore</option>
-                                <option>Meerut</option><option>Moradabad</option><option>Mumbai</option><option>Muzaffarpur</option>
-                                <option>Mysuru</option><option>Nagpur</option><option>Nanded</option><option>Nashik</option>
-                                <option>Navi Mumbai</option><option>Navsari</option><option>Nellore</option><option>Nizamabad</option><option>Noida</option>
-                                <option>Panaji</option><option>Panipat</option><option>Patna</option><option>Pimpri-Chinchwad</option>
-                                <option>Port Blair</option><option>Prayagraj</option><option>Puducherry</option><option>Pune</option>
-                                <option>Raipur</option><option>Rajkot</option><option>Ranchi</option><option>Ratlam</option>
-                                <option>Rewa</option><option>Rohtak</option><option>Rourkela</option><option>Saharanpur</option>
-                                <option>Sagar</option><option>Salem</option><option>Sambalpur</option><option>Sangli</option>
-                                <option>Satna</option><option>Shillong</option><option>Shimla</option><option>Siliguri</option>
-                                <option>Solapur</option><option>Sonipat</option><option>Srinagar</option><option>Surat</option>
-                                <option>Surendranagar</option>
-                                <option>Thane</option><option>Thiruvananthapuram</option><option>Thrissur</option>
-                                <option>Tiruchirappalli</option><option>Tirunelveli</option><option>Tirupati</option>
-                                <option>Tiruppur</option><option>Udaipur</option><option>Ujjain</option><option>Ulhasnagar</option>
-                                <option>Vadodara</option><option>Varanasi</option><option>Valsad</option><option>Vasai-Virar</option>
-                                <option>Vellore</option><option>Vijayawada</option><option>Visakhapatnam</option>
-                                <option>Warangal</option><option>Kannur</option>
-                            </select>
-                        </div>
-                        <span class="err-msg" id="cityErr"></span>
+                        <label for="city">City <span class="req" aria-hidden="true">*</span><span class="sr">(required)</span></label>
+                        <select id="city" class="form-input" aria-describedby="cityErr">
+                            <option value="">Select your city</option>
+                        </select>
+                        <!-- The 152 cities are carried as data, not as parsed <option>
+                             elements: in the document they cost roughly 400ms of
+                             parsing, style and layout on a throttled phone, for a
+                             control that only opens inside the application form.
+                             script.js builds them into #city when the form opens. -->
+                        <script id="cityOptionsData" type="application/json">["Agartala","Agra","Ahmedabad","Ajmer","Akola","Aligarh","Alwar","Ambattur","Amravati","Amritsar","Anand","Anantapur","Asansol","Aurangabad","Aizawl","Bareilly","Belagavi","Bengaluru","Bharuch","Bhavnagar","Bhilai","Bhiwandi","Bhopal","Bhubaneswar","Bikaner","Bilaspur","Bokaro","Chandigarh","Chennai","Coimbatore","Cuttack","Darbhanga","Davanagere","Dehradun","Delhi","Dhanbad","Dharamshala","Durg","Durgapur","Ernakulam","Erode","Faridabad","Firozabad","Gandhinagar","Gangtok","Gaya","Ghaziabad","Gorakhpur","Gulbarga (Kalaburagi)","Guntur","Gurgaon (Gurugram)","Guwahati","Gwalior","Haridwar","Hisar","Howrah","Hubballi","Hyderabad","Imphal","Indore","Itanagar","Jabalpur","Jaipur","Jalandhar","Jalgaon","Jamnagar","Jamshedpur","Jammu","Jhansi","Jodhpur","Junagadh","Kalyan-Dombivli","Kanpur","Karimnagar","Karnal","Kochi","Kohima","Kolhapur","Kolkata","Kollam","Korba","Kota","Kozhikode","Kurnool","Lucknow","Ludhiana","Loni","Madurai","Maheshtala","Malegaon","Mangalore","Meerut","Moradabad","Mumbai","Muzaffarpur","Mysuru","Nagpur","Nanded","Nashik","Navi Mumbai","Navsari","Nellore","Nizamabad","Noida","Panaji","Panipat","Patna","Pimpri-Chinchwad","Port Blair","Prayagraj","Puducherry","Pune","Raipur","Rajkot","Ranchi","Ratlam","Rewa","Rohtak","Rourkela","Saharanpur","Sagar","Salem","Sambalpur","Sangli","Satna","Shillong","Shimla","Siliguri","Solapur","Sonipat","Srinagar","Surat","Surendranagar","Thane","Thiruvananthapuram","Thrissur","Tiruchirappalli","Tirunelveli","Tirupati","Tiruppur","Udaipur","Ujjain","Ulhasnagar","Vadodara","Varanasi","Valsad","Vasai-Virar","Vellore","Vijayawada","Visakhapatnam","Warangal","Kannur"]</script>
+                        <span class="err-msg" id="cityErr" role="alert"></span>
                     </div>
                     <div class="form-group">
-                        <label for="area">Area / Locality <span class="req">*</span></label>
-                        <input type="text" id="area" class="form-input" placeholder="Andheri West, Koramangala">
-                        <span class="err-msg" id="areaErr"></span>
+                        <label for="area">Area or locality <span class="req" aria-hidden="true">*</span><span class="sr">(required)</span></label>
+                        <input type="text" id="area" class="form-input" placeholder="Andheri West, Koramangala" aria-describedby="areaErr">
+                        <span class="err-msg" id="areaErr" role="alert"></span>
                     </div>
                     <div class="form-group full">
-                        <label for="address">Full Address <span class="req">*</span></label>
-                        <textarea id="address" class="form-input form-textarea" rows="2" placeholder="e.g. Flat 12, Seawoods Grand Central, Sector 40, Kharghar"></textarea>
-                        <p class="form-hint">This is used to pin your Circle accurately on the map for members to find you.</p>
-                        <span class="err-msg" id="addressErr"></span>
+                        <label for="address">Full address <span class="req" aria-hidden="true">*</span><span class="sr">(required)</span></label>
+                        <textarea id="address" class="form-input form-textarea" rows="2" placeholder="Flat 12, Seawoods Grand Central, Sector 40, Kharghar" aria-describedby="addressHint addressErr"></textarea>
+                        <span class="hint-msg" id="addressHint">Used to pin your Circle accurately on the map so members can find you.</span>
+                        <span class="err-msg" id="addressErr" role="alert"></span>
                     </div>
                     <div class="form-group">
-                        <label for="pincode">PIN Code <span class="req">*</span></label>
-                        <input type="text" id="pincode" class="form-input" placeholder="6-digit PIN code" maxlength="6">
-                        <span class="err-msg" id="pincodeErr"></span>
+                        <label for="pincode">PIN code <span class="req" aria-hidden="true">*</span><span class="sr">(required)</span></label>
+                        <input type="text" id="pincode" class="form-input" maxlength="6" inputmode="numeric" aria-describedby="pincodeErr">
+                        <span class="err-msg" id="pincodeErr" role="alert"></span>
                     </div>
                     <div class="form-group">
-                        <label for="venueType">Venue Type <span class="req">*</span></label>
-                        <div class="select-wrap">
-                            <select id="venueType" class="form-input" onchange="toggleVenueOther()">
-                                <option value="">-- Select Venue Type --</option>
-                                <option value="Office">Office</option>
-                                <option value="Other">Other</option>
-                            </select>
-                        </div>
-                        <input type="text" id="venueOther" class="form-input" placeholder="Please specify your venue" style="display:none;margin-top:10px;">
-                        <span class="err-msg" id="venueTypeErr"></span>
-                        <span class="err-msg" id="venueOtherErr"></span>
+                        <label for="venueType">Venue type <span class="req" aria-hidden="true">*</span><span class="sr">(required)</span></label>
+                        <select id="venueType" class="form-input" onchange="toggleVenueOther()" aria-describedby="venueTypeErr">
+                            <option value="">Select venue type</option>
+                            <option value="Office">Office</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <label class="sr" for="venueOther">Please specify your venue</label>
+                        <input type="text" id="venueOther" class="form-input" placeholder="Please specify your venue" style="display:none;margin-top:10px;" aria-describedby="venueOtherErr">
+                        <span class="err-msg" id="venueTypeErr" role="alert"></span>
+                        <span class="err-msg" id="venueOtherErr" role="alert"></span>
                     </div>
                     <div class="form-group full">
-                        <label for="capacity">Approximate Hosting Capacity <span class="req">*</span></label>
-                        <div class="select-wrap">
-                            <select id="capacity" class="form-input">
-                                <option value="">-- Select Capacity --</option>
-                                <option value="5 People">5 People</option>
-                                <option value="6 People">6 People</option>
-                                <option value="7 People">7 People</option>
-                                <option value="8 People">8 People</option>
-                                <option value="9 People">9 People</option>
-                                <option value="10 People">10 People</option>
-                                <option value="11 People">11 People</option>
-                                <option value="12 People">12 People</option>
-                                <option value="13 People">13 People</option>
-                                <option value="14 People">14 People</option>
-                                <option value="15 People">15 People</option>
-                            </select>
-                        </div>
-                        <span class="err-msg" id="capacityErr"></span>
+                        <label for="capacity">Approximate hosting capacity <span class="req" aria-hidden="true">*</span><span class="sr">(required)</span></label>
+                        <select id="capacity" class="form-input" aria-describedby="capacityErr">
+                            <option value="">Select capacity</option>
+                            <option value="5 People">5 People</option>
+                            <option value="6 People">6 People</option>
+                            <option value="7 People">7 People</option>
+                            <option value="8 People">8 People</option>
+                            <option value="9 People">9 People</option>
+                            <option value="10 People">10 People</option>
+                            <option value="11 People">11 People</option>
+                            <option value="12 People">12 People</option>
+                            <option value="13 People">13 People</option>
+                            <option value="14 People">14 People</option>
+                            <option value="15 People">15 People</option>
+                        </select>
+                        <span class="err-msg" id="capacityErr" role="alert"></span>
                     </div>
-                    <div class="form-group full">
-                        <label>Hosted an NFP Event Before?</label>
+                    <fieldset class="form-group full">
+                        <legend>Hosted an NFP event before?</legend>
                         <div class="radio-group">
-                            <label class="radio-label">
-                                <input type="radio" name="hostedBefore" value="Yes" id="hostedYes">
-                                <span class="radio-custom"></span>Yes
-                            </label>
-                            <label class="radio-label">
-                                <input type="radio" name="hostedBefore" value="No" id="hostedNo" checked>
-                                <span class="radio-custom"></span>No
-                            </label>
+                            <label class="radio-label"><input type="radio" name="hostedBefore" value="Yes" id="hostedYes">Yes</label>
+                            <label class="radio-label"><input type="radio" name="hostedBefore" value="No" id="hostedNo" checked>No</label>
                         </div>
-                    </div>
-                    <div class="form-group full">
-                        <label>How many times are you willing to host an NFP Circle? <span class="req">*</span></label>
-                        <p class="form-hint">Let us know your availability for hosting future NFP Circle sessions.</p>
+                    </fieldset>
+                    <fieldset class="form-group full">
+                        <legend>How many times are you willing to host an NFP Circle? <span class="req" aria-hidden="true">*</span><span class="sr">(required)</span></legend>
+                        <p class="form-hint">Your availability for future NFP Circle evenings.</p>
                         <div class="radio-group">
-                            <label class="radio-label">
-                                <input type="radio" name="hostingFrequency" value="One Time Only" id="freqOnce" checked>
-                                <span class="radio-custom"></span><span id="freqOnceLabel">One Time Only</span>
-                            </label>
-                            <label class="radio-label">
-                                <input type="radio" name="hostingFrequency" value="Once a Quarter" id="freqQuarter">
-                                <span class="radio-custom"></span>Once a Quarter
-                            </label>
-                            <label class="radio-label">
-                                <input type="radio" name="hostingFrequency" value="Open to Either" id="freqEither">
-                                <span class="radio-custom"></span>Open to Either
-                            </label>
+                            <label class="radio-label"><input type="radio" name="hostingFrequency" value="One Time Only" id="freqOnce" checked><span id="freqOnceLabel">One Time Only</span></label>
+                            <label class="radio-label"><input type="radio" name="hostingFrequency" value="Once a Quarter" id="freqQuarter">Once a Quarter</label>
+                            <label class="radio-label"><input type="radio" name="hostingFrequency" value="Open to Either" id="freqEither">Open to Either</label>
                         </div>
-                    </div>
-                    <div class="form-group full">
-                        <label>Who will be the Point of Contact (POC) for this Circle? <span class="req">*</span></label>
-                        <p class="form-hint">The POC is the main contact members will reach out to regarding this circle.</p>
+                    </fieldset>
+                    <fieldset class="form-group full">
+                        <legend>Who will be the point of contact for this Circle? <span class="req" aria-hidden="true">*</span><span class="sr">(required)</span></legend>
+                        <p class="form-hint">The point of contact is who members reach out to about this Circle.</p>
                         <div class="radio-group">
-                            <label class="radio-label">
-                                <input type="radio" name="pocRole" value="self" id="pocSelf" checked>
-                                <span class="radio-custom"></span>I will be the POC
-                            </label>
-                            <label class="radio-label">
-                                <input type="radio" name="pocRole" value="assign" id="pocAssign">
-                                <span class="radio-custom"></span>I will assign someone else
-                            </label>
+                            <label class="radio-label"><input type="radio" name="pocRole" value="self" id="pocSelf" checked>I will be the point of contact</label>
+                            <label class="radio-label"><input type="radio" name="pocRole" value="assign" id="pocAssign">I will assign someone else</label>
                         </div>
-                    </div>
+                    </fieldset>
                 </div>
-                <div class="form-group full decl-group">
+                <fieldset class="form-group full decl-group">
+                    <legend class="sr">Confirmations</legend>
                     <label class="decl-label decl-label-gap">
                         <input type="checkbox" id="hubDecl1" onchange="updateHubSubmitGate()" class="decl-check">
                         <span>I understand that submitting this application does not guarantee that I will be selected to host an NFP Circle.</span>
@@ -902,24 +704,28 @@
                         <input type="checkbox" id="hubDecl2" onchange="updateHubSubmitGate()" class="decl-check">
                         <span>I confirm that the details I have provided are accurate, and I agree to be contacted by NetworkFP regarding my application.</span>
                     </label>
-                </div>
+                </fieldset>
                 <div class="form-actions">
-                    <button class="btn-outline" onclick="goToStep(1)">&larr; Previous Step</button>
-                    <button class="btn-primary" id="hubSubmitBtn" onclick="validateStep2()" disabled>Submit Application &rarr;</button>
+                    <button class="btn-outline" onclick="goToStep(1)">&larr; Previous step</button>
+                    <button class="btn-primary" id="hubSubmitBtn" onclick="validateStep2()" disabled>Submit application &rarr;</button>
                 </div>
             </div>
         </div>
     </div>
 </section>
+</main>
 
-<!-- ══════════════════ SUCCESS ══════════════════ -->
-<div class="success-overlay" id="successOverlay">
+<!-- ══════════════════ PHOTO LIGHTBOX ══════════════════ -->
+<div class="lh-edition-lightbox" id="editionLightbox" onclick="closeEditionLightbox(event)" role="dialog" aria-modal="true" aria-label="Photograph" hidden>
+    <button class="lh-edition-lightbox-close" onclick="closeEditionLightbox(event)" aria-label="Close photograph">&times;</button>
+    <img id="editionLightboxImg" src="" alt="">
+</div>
+
+<!-- ══════════════════ APPLICATION RECEIVED ══════════════════ -->
+<div class="success-overlay" id="successOverlay" role="dialog" aria-modal="true" aria-labelledby="okH" hidden>
     <div class="success-card success-modal">
-        <div class="success-icon-wrap">
-            <div class="success-check">&#10003;</div>
-        </div>
-        <h2>Application Submitted!</h2>
-        <p class="success-tagline">Thank you for stepping up for the community. Your application is now under review by the NetworkFP team — we'll be in touch within 2-3 business days.</p>
+        <h2 id="okH">Application received</h2>
+        <p class="success-tagline">Thank you for stepping up for the community. It is not an approved Circle yet. The NetworkFP team reviews every application and will be in touch within two to three business days.</p>
         <div class="success-details" id="successDetails"></div>
         <div class="success-actions">
             <button class="btn-primary" onclick="closeSuccessModal(); showSection('landing')">Back to Home</button>
@@ -928,7 +734,7 @@
 </div>
 
 <!-- ══════════════════ TOAST ══════════════════ -->
-<div class="toast-container" id="toastContainer"></div>
+<div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
 
 <script src="/shared/common.js"></script>
 <script src="script.js"></script>

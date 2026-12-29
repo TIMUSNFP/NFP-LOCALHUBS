@@ -39,17 +39,44 @@ const HUB_CITIES = [
     { name:'Kochi', x:28.19, y:81.85, delay:1.4, lg:false, lbl:'left' },
 ];
 
-function renderHeroMapPins() {
+async function renderHeroMapPins() {
     const container = document.getElementById('heroMapPins');
+    const pill = document.getElementById('mapCounterPill');
     if (!container) return;
-    container.innerHTML = HUB_CITIES.map(c => {
+    // A pin is drawn only for a city with an approved Circle on record, and the
+    // pill reports the figure the API returns - never a number written into the
+    // page. If the call fails the plate stays and no claim is made.
+    let hubs;
+    try {
+        const res = await fetch(`${API_BASE}/api/hubs?status=Approved&edition=all`);
+        if (!res.ok) return;
+        hubs = await res.json();
+    } catch (e) { return; }
+    if (!Array.isArray(hubs)) return;
+
+    const met = new Set(hubs.map(h => (h.city || '').trim().toLowerCase()).filter(Boolean));
+    const ALT = {
+        'delhi ncr': ['delhi', 'noida', 'gurgaon', 'gurugram', 'ghaziabad', 'faridabad'],
+        'mumbai': ['navi mumbai', 'thane'], 'bengaluru': ['bangalore'],
+        'hyderabad': ['secunderabad'], 'vizag': ['visakhapatnam'],
+        'kochi': ['cochin', 'ernakulam'],
+    };
+    const shown = HUB_CITIES.filter(c => {
+        const k = c.name.toLowerCase();
+        return met.has(k) || (ALT[k] || []).some(alt => met.has(alt));
+    });
+
+    container.innerHTML = shown.map(c => {
         const dot = c.lg ? 'map-pin-dot map-pin-dot--lg' : 'map-pin-dot';
-        return `<div class="map-pin" style="left:${c.x}%;top:${c.y}%">` +
-               `<div class="map-pin-pulse" style="animation-delay:${c.delay}s"></div>` +
-               `<div class="${dot}"></div>` +
-               `<span class="map-pin-label lbl-${c.lbl}">${c.name}</span>` +
-               `</div>`;
+        return `<span class="map-pin" style="left:${c.x}%;top:${c.y}%">` +
+               `<span class="${dot}"></span>` +
+               `<span class="map-pin-label lbl-${c.lbl}">${escHtml(c.name)}</span>` +
+               `</span>`;
     }).join('');
+
+    if (pill && met.size) {
+        pill.textContent = `${met.size} ${met.size === 1 ? 'city' : 'cities'} where NFP Circles have met`;
+    }
 }
 
 // ═══════════════════ STATE ═══════════════════
@@ -86,57 +113,63 @@ async function applyScheduleCopy() {
 
         setAll('.top-banner strong', el => { el.textContent = dates.length > 1 ? 'Next NFP Circles' : 'Next NFP Circle'; });
         setAll('.top-banner-dates', el => { el.textContent = list; });
-        setAll('.launch-banner-text', el => { el.innerHTML = `<strong>Next NFP Circle</strong> — ${p0.d} ${MON[p0.m]} ${p0.y}`; });
-        setAll('.lh-next-circle-title', el => { el.textContent = `The Next NFP Circle is on ${p0.d} ${LONG[p0.m]} ${p0.y}`; });
         setAll('.rcs-pill', el => { el.textContent = `${p0.d} ${MON[p0.m].toUpperCase()} ${p0.y}`; });
         setAll('.js-next-long', el => { el.textContent = `${ord(p0.d)} ${LONG[p0.m]} ${p0.y}`; });
+        setAll('.js-next-day', el => { el.textContent = String(p0.d); });
+        setAll('.js-next-month-long', el => { el.textContent = `${LONG[p0.m]} ${p0.y}`; });
+        setAll('.js-schedule-list', el => { el.textContent = list; });
+        // The hero rail names each date the admin has scheduled, marking the next.
+        [1, 2, 3].forEach(i => {
+            const iso = dates[i - 1];
+            document.querySelectorAll(`.js-rail-${i}`).forEach(el => {
+                if (!iso) { el.remove(); return; }
+                const q = part(iso);
+                const label = `${q.d} ${MON[q.m]} ${q.y}`;
+                el.innerHTML = i === 1 ? `<b>${escHtml(label)}</b><i>next</i>` : escHtml(label);
+            });
+        });
+        // Which edition this is, named rather than numbered, from /api/settings.
+        if (Number.isFinite(s.activeEdition)) {
+            const ORD = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth',
+                         'seventh', 'eighth', 'ninth', 'tenth'];
+            const name = ORD[s.activeEdition] || `edition ${s.activeEdition}`;
+            setAll('.js-edition-name', el => { el.textContent = ORD[s.activeEdition] ? `${name} edition` : name; });
+        }
     } catch (e) { /* keep the copy already in the page */ }
+}
+
+// The city <select> is filled when the application form opens. Carrying the
+// 152 cities as data rather than as parsed <option> elements keeps them out of
+// the document during first paint, where they cost roughly 400ms of parsing,
+// style and layout on a throttled phone. Without JavaScript the form cannot be
+// submitted at all, so nothing is lost here that was not already lost.
+function fillCityOptions() {
+    const sel = document.getElementById('city');
+    const data = document.getElementById('cityOptionsData');
+    if (!sel || !data || sel.dataset.filled) return;
+    let cities;
+    try { cities = JSON.parse(data.textContent); } catch (e) { return; }
+    const frag = document.createDocumentFragment();
+    for (const city of cities) {
+        const o = document.createElement('option');
+        o.textContent = city;
+        frag.appendChild(o);
+    }
+    sel.appendChild(frag);
+    sel.dataset.filled = '1';
 }
 
 document.addEventListener('DOMContentLoaded', () => {
     applyScheduleCopy();
     handleNavbarScroll();
     bindMobileInputs();
-    initGallery();
     initGrowthBar();
     renderHeroMapPins();
+    initPhotoGrid();
     loadHubFormState();
-    initEditionCarousel();
 });
 
 // ═══════════════════ LAST EDITION PHOTO CAROUSEL + LIGHTBOX ═══════════════════
-function initEditionCarousel() {
-    const viewport = document.getElementById('editionViewport');
-    const track = document.getElementById('editionTrack');
-    if (!viewport || !track) return;
-
-    // An odd photo count would leave a blank slot (and the second copy half a column off the two-row grid).
-    if (track.children.length % 2) {
-        // Fill the empty slot with a photo from mid-set, so it isn't beside its original.
-        const filler = track.children[Math.floor(track.children.length / 2)].cloneNode(true);
-        filler.setAttribute('aria-hidden', 'true');
-        filler.alt = '';
-        track.appendChild(filler);
-    }
-    [...track.children].forEach(node => track.appendChild(node.cloneNode(true)));
-
-    let lastWidth = 0;
-    const sizeColumns = () => {
-        const w = viewport.clientWidth;
-        if (Math.abs(w - lastWidth) < 2) return; // ignore no-op resizes (e.g. mobile toolbar show/hide)
-        lastWidth = w;
-        const gap = 16;
-        const colW = Math.max(180, (w - gap * 2) / 3);
-        viewport.style.setProperty('--col-w', colW + 'px');
-        const columnGap = parseFloat(getComputedStyle(track).columnGap) || gap;
-        viewport.style.setProperty('--loop-shift', (track.scrollWidth + columnGap) / 2 + 'px');
-    };
-    // Size and duplicate before the animation starts, so it never has to
-    // jump mid-loop from the CSS default width to the computed one.
-    sizeColumns();
-    viewport.classList.add('ready');
-    window.addEventListener('resize', sizeColumns);
-}
 
 function openEditionLightbox(imgEl) {
     const lightbox = document.getElementById('editionLightbox');
@@ -144,7 +177,7 @@ function openEditionLightbox(imgEl) {
     if (!lightbox || !lightboxImg || !imgEl) return;
     lightboxImg.src = imgEl.src;
     lightboxImg.alt = imgEl.alt || '';
-    lightbox.classList.add('active');
+    lightbox.hidden = false;
     document.body.style.overflow = 'hidden';
 }
 
@@ -152,7 +185,7 @@ function closeEditionLightbox(event) {
     if (event && event.target && event.target.id === 'editionLightboxImg') return;
     const lightbox = document.getElementById('editionLightbox');
     if (!lightbox) return;
-    lightbox.classList.remove('active');
+    lightbox.hidden = true;
     document.body.style.overflow = '';
 }
 
@@ -168,25 +201,32 @@ document.addEventListener('keydown', (e) => {
 const GROWTH_TARGET = 100;
 
 async function initGrowthBar() {
-    const bar = document.getElementById('lhGrowthBarFill');
-    const pctEl = document.getElementById('lhGrowthPct');
+    const circlesEl = document.getElementById('lhCirclesCount');
+    const citiesEl = document.getElementById('lhCitiesCount');
     const milestonesEl = document.getElementById('lhGrowthMilestones');
-    if (!bar) return;
+    if (!milestonesEl) return;
 
     let approvedCount = 0;
+    let cityCount = 0;
     let settings = { hubFormOpen: true, participantFormOpen: false };
     try {
         const [hubsRes, settingsRes] = await Promise.all([
             fetch(`${API_BASE}/api/hubs?status=Approved&edition=all`),
             fetch(`${API_BASE}/api/settings`),
         ]);
-        if (hubsRes.ok) approvedCount = (await hubsRes.json()).length;
+        if (hubsRes.ok) {
+            const hubs = await hubsRes.json();
+            approvedCount = hubs.length;
+            cityCount = new Set(hubs.map(h => (h.city || '').trim().toLowerCase()).filter(Boolean)).size;
+        }
         if (settingsRes.ok) settings = await settingsRes.json();
     } catch (e) { /* fall back to the zero/open defaults above */ }
 
-    const pct = Math.min(approvedCount / GROWTH_TARGET, 1);
-    setTimeout(() => { bar.style.setProperty('--pct', pct); }, 600);
-    if (pctEl) pctEl.textContent = `${approvedCount} / ${GROWTH_TARGET}`;
+    // Both figures are what the register returns. A progress bar to a round
+    // target was removed: the count passed that target long ago, so the bar sat
+    // pinned at 100% and said nothing.
+    if (circlesEl) circlesEl.textContent = String(approvedCount);
+    if (citiesEl) citiesEl.textContent = String(cityCount);
 
     // Each milestone is "reached" once its real condition is true. The first
     // one NOT yet reached is the current, in-progress step; everything
@@ -269,6 +309,7 @@ async function checkHubDuplicate(field) {
 
 // ═══════════════════ PAGE NAVIGATION ═══════════════════
 function showSection(id) {
+    if (id === 'registration') fillCityOptions();
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     const target = document.getElementById(id);
     if (target) {
@@ -293,60 +334,12 @@ function scrollToSection(sectionId) {
     }, 50);
 }
 
-// ═══════════════════ GALLERY CAROUSEL ═══════════════════
-let galleryIndex = 0;
-let galleryTotal = 0;
-let galleryAutoplay = null;
 
-function initGallery() {
-    const track = document.getElementById('galleryTrack');
-    const dotsEl = document.getElementById('galleryDots');
-    if (!track || !dotsEl) return;
 
-    galleryTotal = track.querySelectorAll('.lh-gallery-slide').length;
-    if (galleryTotal === 0) return;
 
-    dotsEl.innerHTML = '';
-    for (let i = 0; i < galleryTotal; i++) {
-        const dot = document.createElement('button');
-        dot.className = 'lh-gallery-dot' + (i === 0 ? ' active' : '');
-        dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
-        dot.addEventListener('click', () => goToSlide(i));
-        dotsEl.appendChild(dot);
-    }
 
-    goToSlide(0);
-    startGalleryAutoplay();
-}
 
-function goToSlide(idx) {
-    const track = document.getElementById('galleryTrack');
-    if (!track) return;
-    galleryIndex = (idx + galleryTotal) % galleryTotal;
-    track.style.transform = 'translateX(-' + (galleryIndex * 100) + '%)';
-    document.querySelectorAll('.lh-gallery-dot').forEach((d, i) => {
-        d.classList.toggle('active', i === galleryIndex);
-    });
-}
 
-function galleryNext() {
-    goToSlide(galleryIndex + 1);
-    resetGalleryAutoplay();
-}
-
-function galleryPrev() {
-    goToSlide(galleryIndex - 1);
-    resetGalleryAutoplay();
-}
-
-function startGalleryAutoplay() {
-    galleryAutoplay = setInterval(() => galleryNext(), 4500);
-}
-
-function resetGalleryAutoplay() {
-    clearInterval(galleryAutoplay);
-    startGalleryAutoplay();
-}
 
 // ═══════════════════ FORM STEP NAVIGATION ═══════════════════
 function goToStep(step) {
@@ -625,13 +618,15 @@ function showSuccessScreen(reg) {
             <span class="sd-value"><span class="badge badge-pending">Pending Approval</span></span>
         </div>
     `;
-    document.getElementById('successOverlay').classList.add('visible');
+    const ov = document.getElementById('successOverlay');
+    ov.hidden = false;
+    ov.querySelector('.success-actions button')?.focus();
     goToStep(1);
-    showToast('Application submitted successfully!', 'success');
+    showToast('Application received. NetworkFP will be in touch within two to three business days.', 'success');
 }
 
 function closeSuccessModal() {
-    document.getElementById('successOverlay').classList.remove('visible');
+    document.getElementById('successOverlay').hidden = true;
 }
 
 function resetForm() {
@@ -661,3 +656,25 @@ function resetAndRegister() {
     showSection('registration');
 }
 
+
+
+/* ══════════════════ PHOTO GRID ══════════════════
+   Six photographs load with the page; the rest only when asked for. Each one
+   carries its own width and height, so nothing moves as they arrive. */
+function initPhotoGrid() {
+    const grid = document.getElementById('editionTrack');
+    const more = document.getElementById('phMore');
+    if (!grid || !more) return;
+    const hidden = [...grid.querySelectorAll('.lh-ph-item[hidden]')];
+    if (!hidden.length) { more.closest('.lh-ph-more')?.remove(); return; }
+    more.textContent = `Show ${hidden.length} more photographs`;
+    more.addEventListener('click', () => {
+        hidden.forEach(el => { el.hidden = false; });
+        more.closest('.lh-ph-more')?.remove();
+        hidden[0]?.focus?.();
+    });
+}
+
+function openLightboxFrom(btn) {
+    openEditionLightbox(btn.querySelector('img') || btn);
+}
