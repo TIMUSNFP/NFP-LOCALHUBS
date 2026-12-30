@@ -1,7 +1,7 @@
 // routes/geo.js — pincode -> nearby approved hubs.
 const express = require('express');
 const db = require('../db');
-const { hubRowToJson, haversineKm, geocodeQuery } = require('../utils');
+const { publicHubJson, haversineKm, geocodeQuery } = require('../utils');
 
 const router = express.Router();
 
@@ -40,7 +40,7 @@ router.get('/nearby-hubs', async (req, res) => {
 
   const results = approvedHubs
     .map((row) => {
-      const hub = hubRowToJson(row);
+      const hub = publicHubJson(row);
       const distanceKm = Math.round(haversineKm(lat, lng, row.lat, row.lng) * 10) / 10;
       return { ...hub, distanceKm };
     })

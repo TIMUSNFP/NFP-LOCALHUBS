@@ -1,7 +1,7 @@
 // routes/hubs.js — public hub registration + listing endpoints.
 const express = require('express');
 const db = require('../db');
-const { generateHubId, hubRowToJson, combinedLeaderName } = require('../utils');
+const { generateHubId, hubRowToJson, publicHubJson, combinedLeaderName } = require('../utils');
 const { readFormSettings } = require('./settings');
 
 const router = express.Router();
@@ -190,7 +190,7 @@ router.get('/', async (req, res) => {
       const mergedFromNames = mergedFromMap[row.id] || [];
       const leaderName = combinedLeaderName(row.full_name, mergedFromNames);
       return {
-        ...hubRowToJson(row),
+        ...publicHubJson(row),
         participantCount: countMap[row.id] || 0,
         displayName: mergedFromNames.length ? `${leaderName} (Combined)` : row.full_name,
       };
@@ -210,7 +210,7 @@ router.get('/:id', async (req, res) => {
       "SELECT COUNT(*) as cnt FROM participants WHERE hub_id = $1 AND status != 'Cancelled'",
       [row.id]
     );
-    res.json({ ...hubRowToJson(row), participantCount: countRow ? Number(countRow.cnt) : 0 });
+    res.json({ ...publicHubJson(row), participantCount: countRow ? Number(countRow.cnt) : 0 });
   } catch (e) {
     console.error('[hubs] GET /:id failed:', e.message);
     res.status(500).json({ error: 'Failed to load circle.' });

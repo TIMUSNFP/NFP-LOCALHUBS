@@ -90,6 +90,20 @@ function hubRowToJson(row) {
   };
 }
 
+// The same hub, minus the contact details, for endpoints anyone can call.
+// GET /api/hubs, GET /api/hubs/:id and GET /api/geo/nearby-hubs need no
+// authentication, so they must not hand out a host's email address or phone
+// number. Nothing in the participants page, the Circle Leaders page or the
+// live-poll leader list reads either field; the admin routes keep using
+// hubRowToJson and still receive them.
+function publicHubJson(row) {
+  const hub = hubRowToJson(row);
+  if (!hub) return null;
+  delete hub.email;
+  delete hub.mobile;
+  return hub;
+}
+
 // Converts a participants DB row (snake_case) to the camelCase API shape.
 function participantRowToJson(row) {
   if (!row) return null;
@@ -394,6 +408,7 @@ module.exports = {
   generateHubMergeId,
   combinedLeaderName,
   hubRowToJson,
+  publicHubJson,
   participantRowToJson,
   formatEditionDate,
   haversineKm,
