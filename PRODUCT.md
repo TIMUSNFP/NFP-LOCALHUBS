@@ -52,8 +52,11 @@ So the participants page must read correctly with zero Circles AND with a hundre
 - QPFP certificants
 
 The registration form also offers "Provisional Member" and "Guest" as membership
-types, so the page's stated eligibility is narrower than what the form accepts.
-[Open question: is a Guest genuinely allowed, or is that an admin-only path?]
+types, so what the form accepts is wider than what the page states. The
+participants page used to spell this out and ask whether a Guest could attend
+uninvited; the product owner had that line removed on 30 Dec 2026. The form
+options themselves are unchanged - they are submitted values, and dropping
+them would stop those people registering.
 
 ## Cost
 
@@ -63,9 +66,22 @@ the owner's authority, as the figures below are.
 
 ## Commitment
 
-One evening per edition. [Open question: exact meeting length for the Apr 2027
-edition. The circle-leaders page carries "4:00 PM - 7:30 PM" against the October
-Second Edition, which is a past edition.]
+One afternoon per edition: 4 pm to 6 pm IST. Confirmed by the product owner on
+30 Dec 2026, and now stated on both public pages.
+
+Note that this is two hours. The October Second Edition ran "4:00 PM - 7:30 PM",
+three and a half hours, so the Circle is now shorter than it used to be. That is
+the owner's figure and is carried on their authority.
+
+Because the time is 4 pm to 6 pm, both pages were reworded from "evening" to
+"afternoon" on 30 Dec 2026 - 14 places, including the hero stat on each page,
+which read "Three evenings a year".
+
+The public pages carry this time as fixed text. The database also stores a start
+and end time per edition (editions.event_time_start / event_time_end, set from
+Edit Edition Details in the admin), and that is what the emails print; where it
+is empty they say "To be announced". The two are not wired together, so a
+change to one does not move the other.
 
 ## Figures confirmed by the product owner as fact
 

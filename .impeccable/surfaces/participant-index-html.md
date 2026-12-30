@@ -56,9 +56,12 @@ SEED REFERENCE: seed: b597282d4644e82645094ea98a12c30b
 
 **FINISH:** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
-## Open decisions (carried as visible [bracket placeholders] on the page)
+## Open decisions - all three answered, none left on the page
 
-- Does attending cost anything? Nothing in the repo says.
-- Meeting start and end time for the 28 Apr 2027 edition.
-- Are Guests and Provisional Members genuinely eligible? The form accepts them; the page says
-  only ProMembers and QPFP certificants.
+- Does attending cost anything? No: a Circle is free to attend. Owner, 29 Dec 2026.
+- Meeting start and end time for the 28 Apr 2027 edition? 4 pm to 6 pm IST. Owner,
+  30 Dec 2026. Both pages were reworded from "evening" to "afternoon" to match.
+- Are Guests and Provisional Members genuinely eligible? The owner had the line
+  raising this removed on 30 Dec 2026 rather than answered. The form still accepts
+  both; the page still states only ProMembers and QPFP certificants. So the page
+  remains narrower than the form, and now says nothing about the gap.

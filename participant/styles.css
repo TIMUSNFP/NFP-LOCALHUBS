@@ -85,6 +85,10 @@ strong,b{font-weight:500;color:var(--dark)}
 .skip:focus{left:12px;top:12px}
 .container{max-width:var(--shell);margin:0 auto;padding-inline:var(--gut)}
 .hidden{display:none !important}
+/* Marks a fact nobody has confirmed yet, so it is visibly unfinished on the
+   page rather than quietly invented. No .ph span is in the markup right now -
+   both open questions were answered on 30 Dec 2026 - but the rule stays, so
+   the next unconfirmed fact has somewhere to go. */
 .ph{color:var(--brand-ink);background:var(--brand-ultra);padding:1px 7px;
   border-radius:3px;font-weight:500}
 .lh-link{color:var(--brand-ink);font:inherit;text-decoration:underline;
