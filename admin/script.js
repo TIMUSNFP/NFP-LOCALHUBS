@@ -1064,7 +1064,7 @@ function renderTable(regs) {
             <td>${escHtml(r.membership)}</td>
             <td>${escHtml(r.city)}</td>
             <td>${escHtml(r.area)}</td>
-            <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:12px" title="${escHtml(r.address || '')}">${escHtml(r.address || '—')}</td>
+            <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:13px" title="${escHtml(r.address || '')}">${escHtml(r.address || '—')}</td>
             <td>${escHtml(r.venueType)}</td>
             <td>${escHtml(r.capacity)}</td>
             <td>${r.hostedBefore === 'Yes' ? '<svg class="icon" style="color:var(--success)"><use href="#icon-check"></use></svg> Yes' : '<svg class="icon" style="color:var(--danger)"><use href="#icon-x"></use></svg> No'}</td>
@@ -1074,28 +1074,31 @@ function renderTable(regs) {
             <td>
                 <div class="action-btns">
                     ${r.status !== 'Approved' && r.status !== 'Merged'
-                        ? `<button class="act-btn act-approve" onclick="confirmApprove('${escHtml(r.id)}')">Approve</button>`
+                        ? actBtn('Approve this application', 'check', 'approve', `confirmApprove('${escHtml(r.id)}')`)
                         : ''}
                     ${r.status !== 'Rejected' && r.status !== 'Merged'
-                        ? `<button class="act-btn act-reject" onclick="confirmReject('${escHtml(r.id)}')">Reject</button>`
+                        ? actBtn('Reject this application', 'x', 'reject', `confirmReject('${escHtml(r.id)}')`)
                         : ''}
                     ${r.status !== 'Pending' && r.status !== 'Merged'
-                        ? `<button class="act-btn act-reset" onclick="confirmReset('${escHtml(r.id)}')">Reset to Pending</button>`
+                        ? actBtn('Reset to Pending', 'clock', 'reset', `confirmReset('${escHtml(r.id)}')`)
                         : ''}
                     ${r.status === 'Approved'
-                        ? `<button class="act-btn act-view" onclick="sendHubRoster('${escHtml(r.id)}')" title="${r.rosterSentAt ? 'Last sent ' + formatDate(r.rosterSentAt) : 'Never sent'}">${r.rosterSentAt ? 'Resend Roster' : 'Send Roster'}</button>`
+                        ? actBtn(r.rosterSentAt ? 'Resend the roster to this host' : 'Send the roster to this host',
+                                 'mail', 'view', `sendHubRoster('${escHtml(r.id)}')`,
+                                 r.rosterSentAt ? 'last sent ' + formatDate(r.rosterSentAt) : 'never sent')
                         : ''}
                     ${r.status === 'Approved'
-                        ? `<button class="act-btn act-view" onclick="openCombineHubModal('${escHtml(r.id)}')">Combine</button>`
+                        ? actBtn('Combine this Circle with another', 'merge', 'view', `openCombineHubModal('${escHtml(r.id)}')`)
                         : ''}
                     ${r.status === 'Approved' && !r.carriedOverToHubId
-                        ? `<button class="act-btn act-view" onclick="confirmMoveToNextEdition('${escHtml(r.id)}')">Move to Next Edition</button>`
+                        ? actBtn('Move this Circle to the next edition', 'arrow-right', 'view', `confirmMoveToNextEdition('${escHtml(r.id)}')`)
                         : ''}
                     ${r.status === 'Merged'
-                        ? `<button class="act-btn act-reset" onclick="confirmRevertMerge('${escHtml(r.id)}')">Undo Merge</button>`
+                        ? actBtn('Undo this merge', 'undo', 'reset', `confirmRevertMerge('${escHtml(r.id)}')`)
                         : ''}
-                    <button class="act-btn act-view" onclick="viewDetails('${escHtml(r.id)}')">View</button>
-                    <button class="act-btn act-delete" onclick="deleteHub('${escHtml(r.id)}')">Delete</button>
+                    ${actBtn('View full details', 'eye', 'view', `viewDetails('${escHtml(r.id)}')`)}
+                    ${ACT_SEP}
+                    ${actBtn('Delete this application', 'trash', 'delete', `deleteHub('${escHtml(r.id)}')`)}
                 </div>
             </td>
         </tr>
@@ -1103,6 +1106,31 @@ function renderTable(regs) {
     setTimeout(refreshScrollFade, 50);
     updateSelectAllState();
 }
+
+// ═══════════════════ ROW ACTION BUTTONS ═══════════════════
+// An icon on its own does not say what it does. This is the only way a row
+// action is built, and it will not produce a button without a label: the
+// label becomes both the tooltip (mouse) and the accessible name (screen
+// reader, keyboard), so the two can never drift apart or go missing.
+//
+// Row actions are icons rather than text because an Approved application
+// carries seven of them. As text they wrapped onto four lines and pushed the
+// row to 207px, so a 1440x950 screen showed two and a half records.
+//
+// label  - what the action does, in plain words. Required.
+// icon   - a symbol id from the sprite in index.html, without the "icon-".
+// tone   - approve | reject | reset | view | delete. Colours hover and focus.
+// note   - optional extra line in the tooltip, e.g. when something was last sent.
+function actBtn(label, icon, tone, onclick, note) {
+    if (!label) throw new Error('actBtn: every row action needs a label');
+    const title = note ? `${label} — ${note}` : label;
+    return `<button type="button" class="act-btn act-icon act-${tone}" `
+         + `onclick="${onclick}" title="${escHtml(title)}" aria-label="${escHtml(title)}">`
+         + `<svg class="icon" aria-hidden="true"><use href="#icon-${icon}"></use></svg></button>`;
+}
+
+// The hairline that keeps Delete from being the next button along from View.
+const ACT_SEP = '<span class="act-sep" aria-hidden="true"></span>';
 
 function statusBadge(status) {
     const map = {
@@ -1131,7 +1159,7 @@ function combinedFromLabel(hub) {
     const absorbed = allHubs.filter(h => h.status === 'Merged' && h.mergedIntoHubId === hub.id);
     if (!absorbed.length) return '';
     const names = absorbed.map(h => escHtml(h.fullName)).join(', ');
-    return `<div style="font-size:11px;color:var(--info);margin-top:2px">&#129309; Combined with: ${names}</div>`;
+    return `<div style="font-size:11px;color:var(--info);margin-top:2px">&#15803D; Combined with: ${names}</div>`;
 }
 
 // For a hub already carried forward via Move to Next Edition — the target hub
@@ -2027,7 +2055,7 @@ function renderSmallDonut(chartId, legendId, data) {
             <div style="width:140px;height:140px;border-radius:50%;background:conic-gradient(${conicParts.join(',')});position:relative;margin:0 auto">
                 <div style="position:absolute;inset:28px;border-radius:50%;background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center">
                     <strong style="font-size:20px;color:var(--dark)">${total}</strong>
-                    <span style="font-size:10px;color:var(--muted)">Total</span>
+                    <span style="font-size:13px;color:var(--muted)">Total</span>
                 </div>
             </div>`;
     }
@@ -2099,7 +2127,7 @@ function setRegTrendMode(mode) {
 // ══ HUB LEADER CHARTS ══
 
 function renderDonut(regs) {
-    const colors = { Pending: '#D97706', Approved: '#16A34A', Rejected: '#DC2626' };
+    const colors = { Pending: '#B45309', Approved: '#15803D', Rejected: '#B91C1C' };
     const total  = regs.length;
     const data   = ['Pending','Approved','Rejected'].map(s => ({
         label: s, val: regs.filter(r => r.status === s).length, color: colors[s],
@@ -2127,9 +2155,9 @@ function renderStatusFunnel(regs, parts) {
     const approved  = regs.filter(r => r.status === 'Approved').length;
     const withParts = new Set(parts.filter(p => p.status === 'Confirmed').map(p => p.hubId)).size;
     const steps = [
-        { label: 'Total Applied',    val: total,     color: '#3B82F6', pct: 100 },
-        { label: 'Approved',         val: approved,  color: '#16A34A', pct: total ? Math.round(approved/total*100)  : 0 },
-        { label: 'Has Participants', val: withParts, color: '#7C3AED', pct: total ? Math.round(withParts/total*100) : 0 },
+        { label: 'Total Applied',    val: total,     color: '#1D4ED8', pct: 100 },
+        { label: 'Approved',         val: approved,  color: '#15803D', pct: total ? Math.round(approved/total*100)  : 0 },
+        { label: 'Has Participants', val: withParts, color: '#6D28D9', pct: total ? Math.round(withParts/total*100) : 0 },
     ];
     el.innerHTML = steps.map(s => `
         <div class="funnel-step">
@@ -2146,7 +2174,7 @@ function renderCityBars(regs) {
 }
 
 function renderAreaBars(regs) {
-    renderBarSet('areaBars', countBy(regs, r => r.area), '#0EA5E9');
+    renderBarSet('areaBars', countBy(regs, r => r.area), '#0369A1');
 }
 
 function renderApprovalByCity(regs) {
@@ -2176,11 +2204,11 @@ function renderApprovalByCity(regs) {
 }
 
 function renderMemberBars(regs) {
-    renderBarSet('memberBars', countBy(regs, r => r.membership), '#2563EB');
+    renderBarSet('memberBars', countBy(regs, r => r.membership), '#1D4ED8');
 }
 
 function renderVenueBars(regs) {
-    renderBarSet('venueBars', countBy(regs, r => r.venueType), '#16A34A');
+    renderBarSet('venueBars', countBy(regs, r => r.venueType), '#15803D');
 }
 
 function renderCapacityDistribution(regs) {
@@ -2190,26 +2218,26 @@ function renderCapacityDistribution(regs) {
         const b = n <= 5 ? '1–5 People' : n <= 10 ? '6–10 People' : n <= 20 ? '11–20 People' : '21+ People';
         counts[b] = (counts[b] || 0) + 1;
     });
-    renderBarSet('capacityBars', counts, '#F59E0B');
+    renderBarSet('capacityBars', counts, '#B45309');
 }
 
 function renderHostingExperience(regs) {
     const yes = regs.filter(r => r.hostedBefore === 'Yes').length;
     renderSmallDonut('experienceDonut', 'experienceLegend', [
-        { label: 'Experienced', val: yes,               color: '#16A34A' },
-        { label: 'First-Timers', val: regs.length - yes, color: '#F59E0B' },
+        { label: 'Experienced', val: yes,               color: '#15803D' },
+        { label: 'First-Timers', val: regs.length - yes, color: '#B45309' },
     ]);
 }
 
 function renderHostingFrequency(regs) {
-    renderBarSet('freqBars', countBy(regs, r => r.hostingFrequency, 'Not specified'), '#8B5CF6');
+    renderBarSet('freqBars', countBy(regs, r => r.hostingFrequency, 'Not specified'), '#6D28D9');
 }
 
 function renderPocRole(regs) {
     const assign = regs.filter(r => r.pocRole === 'assign').length;
     renderSmallDonut('pocDonut', 'pocLegend', [
-        { label: 'Self',           val: regs.length - assign, color: '#3B82F6' },
-        { label: 'Assign Someone', val: assign,               color: '#EC4899' },
+        { label: 'Self',           val: regs.length - assign, color: '#1D4ED8' },
+        { label: 'Assign Someone', val: assign,               color: '#BE185D' },
     ]);
 }
 
@@ -2219,12 +2247,12 @@ function renderRegistrationTrend(parts) {
     const data = trendModeP === 'day'
         ? groupByDay(parts, 'registeredAt')
         : groupByMonth(parts, 'registeredAt');
-    renderTrendChart('regTrendBars', data, '#7C3AED');
+    renderTrendChart('regTrendBars', data, '#6D28D9');
 }
 
 function renderParticipantsByCity(parts) {
     const confirmed = parts.filter(p => p.status === 'Confirmed');
-    renderBarSet('partCityBars', countBy(confirmed, p => p.hubCity, 'Unknown'), '#0EA5E9');
+    renderBarSet('partCityBars', countBy(confirmed, p => p.hubCity, 'Unknown'), '#0369A1');
 }
 
 // Complements the "Participants by City" breakdown with a single at-a-glance
@@ -2240,7 +2268,7 @@ function renderParticipantUniqueCities(parts) {
         <div class="kpi-big" style="color:var(--primary)">${cities.length}</div>
         <div class="kpi-sub">unique cities with confirmed participants</div>
         <div style="margin-top:14px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-            <div class="kpi-pill" style="background:#eff6ff;color:#3B82F6">${confirmed.length} Total Registrations</div>
+            <div class="kpi-pill" style="background:#eff6ff;color:#1D4ED8">${confirmed.length} Total Registrations</div>
         </div>
         <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:180px;overflow-y:auto;padding:2px">
             ${cities.map(c => `<span class="kpi-pill" style="background:var(--bg);color:var(--dark);font-weight:500">${escHtml(c)}</span>`).join('')}
@@ -2249,11 +2277,11 @@ function renderParticipantUniqueCities(parts) {
 
 function renderTopCirclesByParticipants(parts) {
     const confirmed = parts.filter(p => p.status === 'Confirmed');
-    renderBarSet('topCirclesBars', countBy(confirmed, p => p.hubLeader, 'Unknown'), '#EC4899');
+    renderBarSet('topCirclesBars', countBy(confirmed, p => p.hubLeader, 'Unknown'), '#BE185D');
 }
 
 function renderParticipantMembership(parts) {
-    renderBarSet('partMemberBars', countBy(parts, p => p.membership), '#2563EB');
+    renderBarSet('partMemberBars', countBy(parts, p => p.membership), '#1D4ED8');
 }
 
 function renderCircleFillRate(hubs, parts) {
@@ -2269,7 +2297,7 @@ function renderCircleFillRate(hubs, parts) {
         return { name: h.fullName, cap, reg, pct };
     }).sort((a,b) => b.pct - a.pct);
     el.innerHTML = data.map(d => {
-        const col = d.pct >= 90 ? '#DC2626' : d.pct >= 60 ? '#F59E0B' : '#16A34A';
+        const col = d.pct >= 90 ? '#B91C1C' : d.pct >= 60 ? '#B45309' : '#15803D';
         return `<div class="bar-row">
             <div class="bar-label-row">
                 <span style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(d.name)}">${escHtml(d.name)}</span>
@@ -2287,13 +2315,13 @@ function renderCancellationKpi(parts) {
     const cancelled = parts.filter(p => p.status === 'Cancelled').length;
     const confirmed = total - cancelled;
     const rate      = total ? Math.round(cancelled/total*100) : 0;
-    const col       = rate > 20 ? '#DC2626' : rate > 10 ? '#F59E0B' : '#16A34A';
+    const col       = rate > 20 ? '#B91C1C' : rate > 10 ? '#B45309' : '#15803D';
     el.innerHTML = `
         <div class="kpi-big" style="color:${col}">${rate}%</div>
         <div class="kpi-sub">of all registrations cancelled</div>
         <div style="margin-top:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-            <div class="kpi-pill" style="background:#dcfce7;color:#16A34A">${confirmed} Confirmed</div>
-            <div class="kpi-pill" style="background:#fee2e2;color:#DC2626">${cancelled} Cancelled</div>
+            <div class="kpi-pill" style="background:#dcfce7;color:#15803D">${confirmed} Confirmed</div>
+            <div class="kpi-pill" style="background:#fee2e2;color:#B91C1C">${cancelled} Cancelled</div>
         </div>`;
 }
 
@@ -2328,7 +2356,7 @@ function renderCitiesNeedingCircles(hubs) {
     });
     const missing = TARGET_CITIES.filter(city => !approvedCities.has(city));
     if (!missing.length) {
-        el.innerHTML = '<div class="a-no-data" style="color:#16A34A">Every target city has an approved Circle!</div>';
+        el.innerHTML = '<div class="a-no-data" style="color:#15803D">Every target city has an approved Circle!</div>';
         return;
     }
     el.classList.add('chart-scroll');
@@ -2349,7 +2377,7 @@ function renderCirclesWithNoParticipants(hubs, parts) {
     const hubsWithParts = new Set(parts.filter(p => p.status === 'Confirmed').map(p => String(p.hubId)));
     const empty = hubs.filter(h => h.status === 'Approved' && !hubsWithParts.has(String(h.id)));
     if (!empty.length) {
-        el.innerHTML = '<div class="a-no-data" style="color:#16A34A">All approved circles have at least one participant!</div>';
+        el.innerHTML = '<div class="a-no-data" style="color:#15803D">All approved circles have at least one participant!</div>';
         return;
     }
     el.classList.add('chart-scroll');
@@ -2389,7 +2417,7 @@ function renderLowParticipantCircles(hubs, parts, threshold) {
         .sort((a, b) => a.count - b.count);
 
     if (!matches.length) {
-        el.innerHTML = `<div class="a-no-data" style="color:#16A34A">No circles with ${threshold} or fewer participants!</div>`;
+        el.innerHTML = `<div class="a-no-data" style="color:#15803D">No circles with ${threshold} or fewer participants!</div>`;
         return;
     }
     el.classList.add('chart-scroll');
@@ -2432,13 +2460,13 @@ function renderSupplyVsDemand(hubs, parts) {
             <div class="sd-city">${escHtml(city)}</div>
             <div class="sd-bars">
                 <div class="sd-bar-wrap">
-                    <span class="sd-badge" style="background:#3B82F6">Circles</span>
-                    <div class="bar-track" style="flex:1"><div class="bar-fill" style="--pct:${d.circles/Math.max(maxC,1)};background:#3B82F6"></div></div>
+                    <span class="sd-badge" style="background:#1D4ED8">Circles</span>
+                    <div class="bar-track" style="flex:1"><div class="bar-fill" style="--pct:${d.circles/Math.max(maxC,1)};background:#1D4ED8"></div></div>
                     <span class="sd-val">${d.circles}</span>
                 </div>
                 <div class="sd-bar-wrap">
-                    <span class="sd-badge" style="background:#7C3AED">People</span>
-                    <div class="bar-track" style="flex:1"><div class="bar-fill" style="--pct:${d.participants/maxP};background:#7C3AED"></div></div>
+                    <span class="sd-badge" style="background:#6D28D9">People</span>
+                    <div class="bar-track" style="flex:1"><div class="bar-fill" style="--pct:${d.participants/maxP};background:#6D28D9"></div></div>
                     <span class="sd-val">${d.participants}</span>
                 </div>
             </div>
@@ -2451,19 +2479,19 @@ function renderCapacityVsRegistered(hubs, parts) {
     const totalCap = hubs.filter(h => h.status === 'Approved').reduce((s,h) => s + (parseInt(h.capacity)||0), 0);
     const totalReg = parts.filter(p => p.status === 'Confirmed').length;
     const pct      = totalCap > 0 ? Math.min(100, Math.round(totalReg/totalCap*100)) : 0;
-    const col      = pct >= 90 ? '#DC2626' : pct >= 60 ? '#F59E0B' : '#3B82F6';
+    const col      = pct >= 90 ? '#B91C1C' : pct >= 60 ? '#B45309' : '#1D4ED8';
     el.innerHTML = `
         <div style="text-align:center;padding:8px 0">
             <div class="kpi-big" style="color:${col}">${pct}%</div>
             <div class="kpi-sub">Overall Fill Rate</div>
             <div class="cap-prog-track"><div class="cap-prog-fill" style="--pct:${pct/100};background:${col}"></div></div>
-            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px">
+            <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px">
                 <span>${totalReg} Registered</span>
                 <span>${totalCap} Total Spots</span>
             </div>
             <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-                <div class="kpi-pill" style="background:#eff6ff;color:#3B82F6">${totalCap - totalReg} Spots Available</div>
-                <div class="kpi-pill" style="background:#f0fdf4;color:#16A34A">${totalReg} Filled</div>
+                <div class="kpi-pill" style="background:#eff6ff;color:#1D4ED8">${totalCap - totalReg} Spots Available</div>
+                <div class="kpi-pill" style="background:#f0fdf4;color:#15803D">${totalReg} Filled</div>
             </div>
         </div>`;
 }
@@ -2496,7 +2524,7 @@ function renderCityCapacityFill(hubs, parts) {
 
     el.classList.add('chart-scroll');
     el.innerHTML = data.map(d => {
-        const col = d.pct >= 90 ? '#DC2626' : d.pct >= 60 ? '#F59E0B' : '#16A34A';
+        const col = d.pct >= 90 ? '#B91C1C' : d.pct >= 60 ? '#B45309' : '#15803D';
         return `<div class="bar-row">
             <div class="bar-label-row">
                 <span>${escHtml(d.city)}</span>
@@ -2637,29 +2665,34 @@ function renderParticipantTable(parts) {
             <td class="td-name">${escHtml(p.hubLeader)}'s Circle</td>
             <td>${escHtml(p.hubCity)}</td>
             <td>${escHtml(p.hubArea)}</td>
-            <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--muted)" title="${escHtml(p.note || '')}">${escHtml(p.note || '—')}</td>
+            <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--muted)" title="${escHtml(p.note || '')}">${escHtml(p.note || '—')}</td>
             <td>${formatDate(p.registeredAt)}</td>
             <td>${participantStatusBadge(p.status)}</td>
             <td>
                 <div class="action-btns">
                     ${p.status !== 'Confirmed'
-                        ? `<button class="act-btn act-approve" onclick="confirmParticipant('${escHtml(p.id)}')">Confirm</button>`
+                        ? actBtn('Confirm this registration', 'check', 'approve', `confirmParticipant('${escHtml(p.id)}')`)
                         : ''}
                     ${p.status !== 'Cancelled'
-                        ? `<button class="act-btn act-reject" onclick="cancelParticipant('${escHtml(p.id)}')">Cancel</button>`
+                        ? actBtn('Cancel this registration', 'x', 'reject', `cancelParticipant('${escHtml(p.id)}')`)
                         : ''}
                     ${p.status !== 'Pending'
-                        ? `<button class="act-btn act-reset" onclick="resetParticipant('${escHtml(p.id)}')">Reset to Pending</button>`
-                        : ''}
-                    <button class="act-btn act-view" onclick="viewParticipantDetails('${escHtml(p.id)}')">View</button>
-                    <button class="act-btn act-view" onclick="openTransferParticipantsModal(['${escHtml(p.id)}'])">Transfer</button>
-                    ${p.status === 'Confirmed'
-                        ? `<button class="act-btn act-view" onclick="sendParticipantConfirmationEmail('${escHtml(p.id)}')" title="${p.confirmationSentAt ? 'Last sent ' + formatDate(p.confirmationSentAt) : 'Never sent'}">${p.confirmationSentAt ? 'Resend Confirmation' : 'Send Confirmation'}</button>`
+                        ? actBtn('Reset to Pending', 'clock', 'reset', `resetParticipant('${escHtml(p.id)}')`)
                         : ''}
                     ${p.status === 'Confirmed'
-                        ? `<button class="act-btn act-view" onclick="sendParticipantEventReminderEmail('${escHtml(p.id)}')" title="${p.eventReminderSentAt ? 'Last sent ' + formatDate(p.eventReminderSentAt) : 'Never sent'}">${p.eventReminderSentAt ? 'Resend Event Reminder' : 'Send Event Reminder'}</button>`
+                        ? actBtn(p.confirmationSentAt ? 'Resend the confirmation email' : 'Send the confirmation email',
+                                 'mail', 'view', `sendParticipantConfirmationEmail('${escHtml(p.id)}')`,
+                                 p.confirmationSentAt ? 'last sent ' + formatDate(p.confirmationSentAt) : 'never sent')
                         : ''}
-                    <button class="act-btn act-delete" onclick="deleteParticipant('${escHtml(p.id)}')">Delete</button>
+                    ${p.status === 'Confirmed'
+                        ? actBtn(p.eventReminderSentAt ? 'Resend the event reminder' : 'Send the event reminder',
+                                 'bell', 'view', `sendParticipantEventReminderEmail('${escHtml(p.id)}')`,
+                                 p.eventReminderSentAt ? 'last sent ' + formatDate(p.eventReminderSentAt) : 'never sent')
+                        : ''}
+                    ${actBtn('Transfer to another Circle', 'transfer', 'view', `openTransferParticipantsModal(['${escHtml(p.id)}'])`)}
+                    ${actBtn('View full details', 'eye', 'view', `viewParticipantDetails('${escHtml(p.id)}')`)}
+                    ${ACT_SEP}
+                    ${actBtn('Delete this registration', 'trash', 'delete', `deleteParticipant('${escHtml(p.id)}')`)}
                 </div>
             </td>
         </tr>
@@ -2986,8 +3019,8 @@ function viewHubParticipants(hubId) {
                 <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0">${escHtml(p.fullName.charAt(0).toUpperCase())}</div>
                 <div style="flex:1;min-width:0">
                     <div style="font-weight:600;color:var(--dark);margin-bottom:2px">${escHtml(p.fullName)}</div>
-                    <div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(p.email)} &middot; ${escHtml(p.mobile)}</div>
-                    <div style="font-size:12px;color:var(--muted);margin-top:1px">${escHtml(p.membership)}</div>
+                    <div style="font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(p.email)} &middot; ${escHtml(p.mobile)}</div>
+                    <div style="font-size:13px;color:var(--muted);margin-top:1px">${escHtml(p.membership)}</div>
                 </div>
                 <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0">
                     ${participantStatusBadge(p.status)}
@@ -3100,7 +3133,7 @@ async function openTransferParticipantsModal(participantIds) {
                     <input type="radio" name="transferHub" value="${escHtml(h.id)}">
                     <span>
                         <strong>${escHtml(h.fullName)}</strong> — ${escHtml(h.city)}, ${escHtml(h.area)}
-                        <span style="color:var(--muted);font-size:12px"> (${count}/${escHtml(h.capacity)}${full ? ', FULL' : ''})</span>
+                        <span style="color:var(--muted);font-size:13px"> (${count}/${escHtml(h.capacity)}${full ? ', FULL' : ''})</span>
                     </span>
                 </label>`;
             }).join('')}
@@ -3194,7 +3227,7 @@ async function openCombineHubModal(closingHubId) {
                     <input type="radio" name="combineHub" value="${escHtml(h.id)}">
                     <span>
                         <strong>${escHtml(h.fullName)}</strong> — ${escHtml(h.city)}, ${escHtml(h.area)}
-                        <span style="color:var(--muted);font-size:12px"> (${count} participant${count === 1 ? '' : 's'})</span>
+                        <span style="color:var(--muted);font-size:13px"> (${count} participant${count === 1 ? '' : 's'})</span>
                     </span>
                 </label>`;
             }).join('')}
@@ -3525,7 +3558,7 @@ function renderCrmContactsTable(contacts) {
             <td>${formatDate(c.importedAt)}</td>
             <td>
                 <div class="action-btns">
-                    <button class="act-btn act-reject" onclick="deleteCrmContact('${escHtml(c.id)}')">Delete</button>
+                    ${actBtn('Delete this contact', 'trash', 'delete', `deleteCrmContact('${escHtml(c.id)}')`)}
                 </div>
             </td>
         </tr>
@@ -3611,7 +3644,7 @@ async function submitCrmImport() {
                     Imported ${data.total} rows — ${data.inserted} new, ${data.updated} updated, ${data.skipped} skipped.
                 </p>
                 ${data.skippedReasons && data.skippedReasons.length ? `
-                    <details style="margin-top:8px;font-size:12px;color:var(--muted)">
+                    <details style="margin-top:8px;font-size:13px;color:var(--muted)">
                         <summary style="cursor:pointer">Show skipped rows</summary>
                         <ul>${data.skippedReasons.map(r => `<li>${escHtml(r)}</li>`).join('')}</ul>
                     </details>
@@ -3670,25 +3703,28 @@ function renderCrmCampaignsTable() {
             ? `${c.totalRecipients} recipients`
             : `${c.sentCount}/${c.totalRecipients} sent${c.failedCount ? `, ${c.failedCount} failed` : ''}`;
         const actions = [];
-        actions.push(`<button class="act-btn act-view" onclick="previewCrmCampaign('${escHtml(c.id)}')">Preview</button>`);
+        let del_ = false;
+        actions.push(actBtn('Preview this campaign', 'eye', 'view', `previewCrmCampaign('${escHtml(c.id)}')`));
         if (c.status === 'Draft' || c.status === 'Sending' || c.status === 'Paused') {
-            actions.push(`<button class="act-btn act-reset" onclick="openCrmCampaignSettingsModal('${escHtml(c.id)}')">Edit Settings</button>`);
+            actions.push(actBtn('Edit this campaign\'s settings', 'edit', 'reset', `openCrmCampaignSettingsModal('${escHtml(c.id)}')`));
         }
         if (c.status === 'Draft') {
-            actions.push(`<button class="act-btn act-approve" onclick="startCrmCampaign('${escHtml(c.id)}')">Start Sending</button>`);
-            actions.push(`<button class="act-btn act-reject" onclick="deleteCrmCampaign('${escHtml(c.id)}')">Delete</button>`);
+            actions.push(actBtn('Start sending this campaign', 'play', 'approve', `startCrmCampaign('${escHtml(c.id)}')`));
+            del_ = true;
         } else if (c.status === 'Sending') {
-            actions.push(`<button class="act-btn act-view" onclick="processCrmBatch('${escHtml(c.id)}', true)">Send Batch Now</button>`);
-            actions.push(`<button class="act-btn act-reset" onclick="pauseCrmCampaign('${escHtml(c.id)}')">Pause</button>`);
+            actions.push(actBtn('Send the next batch now', 'send', 'view', `processCrmBatch('${escHtml(c.id)}', true)`));
+            actions.push(actBtn('Pause this campaign', 'pause', 'reset', `pauseCrmCampaign('${escHtml(c.id)}')`));
         } else if (c.status === 'Paused') {
-            actions.push(`<button class="act-btn act-approve" onclick="resumeCrmCampaign('${escHtml(c.id)}')">Resume</button>`);
-            actions.push(`<button class="act-btn act-reject" onclick="deleteCrmCampaign('${escHtml(c.id)}')">Delete</button>`);
+            actions.push(actBtn('Resume this campaign', 'play', 'approve', `resumeCrmCampaign('${escHtml(c.id)}')`));
+            del_ = true;
         } else {
-            actions.push(`<button class="act-btn act-reject" onclick="deleteCrmCampaign('${escHtml(c.id)}')">Delete</button>`);
+            del_ = true;
         }
         if (c.status !== 'Draft' && c.failedCount > 0) {
-            actions.push(`<button class="act-btn act-reset" onclick="retryCrmFailedRecipients('${escHtml(c.id)}')">Retry Failed (${c.failedCount})</button>`);
+            actions.push(actBtn(`Retry the ${c.failedCount} that failed`, 'undo', 'reset', `retryCrmFailedRecipients('${escHtml(c.id)}')`));
         }
+        // Delete last, behind the hairline, whatever order the branches ran in.
+        if (del_) actions.push(ACT_SEP + actBtn('Delete this campaign', 'trash', 'delete', `deleteCrmCampaign('${escHtml(c.id)}')`));
         const citiesLabel = c.targetMode === 'auto'
             ? 'All (each person&#39;s own city)'
             : escHtml((c.targetCities || []).join(', '));
@@ -4049,7 +4085,7 @@ async function openCrmCampaignModal() {
                 <input type="text" id="crmCSubject" class="form-input" value="Final Hours: NFP Circles in {city} close registration at 4 PM today!">
             </div>
         </div>
-        <p style="color:var(--muted);font-size:12px;margin:-8px 0 0">
+        <p style="color:var(--muted);font-size:13px;margin:-8px 0 0">
             Use <code>{city}</code> anywhere in the subject to insert each recipient's own city — e.g. it becomes
             "NFP Circles are open in Mumbai!" for a Mumbai contact and "...in Delhi!" for a Delhi contact.
         </p>
@@ -4084,7 +4120,7 @@ async function openCrmCampaignModal() {
                     ${cities.length === 0 ? '<p style="color:var(--muted);font-size:13px">No CRM contacts imported yet.</p>' : cities.map(c => `
                         <label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px;cursor:pointer">
                             <input type="checkbox" class="crm-city-check" value="${escHtml(c.city)}" onchange="updateCrmCampaignHubSuggestions()">
-                            ${escHtml(c.city)} <span style="color:var(--muted);font-size:12px">(${c.count})</span>
+                            ${escHtml(c.city)} <span style="color:var(--muted);font-size:13px">(${c.count})</span>
                         </label>
                     `).join('')}
                 </div>
@@ -4104,7 +4140,7 @@ async function openCrmCampaignModal() {
                     ${memberships.length === 0 ? '<p style="color:var(--muted);font-size:13px">No CRM contacts imported yet.</p>' : memberships.map(m => `
                         <label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px;cursor:pointer">
                             <input type="checkbox" class="crm-membership-check" value="${escHtml(m.membership)}" onchange="updateCrmCampaignRecipientHint()">
-                            ${escHtml(m.membership)} <span style="color:var(--muted);font-size:12px">(${m.count})</span>
+                            ${escHtml(m.membership)} <span style="color:var(--muted);font-size:13px">(${m.count})</span>
                         </label>
                     `).join('')}
                 </div>
@@ -4115,7 +4151,7 @@ async function openCrmCampaignModal() {
                     ${batches.length === 0 ? '<p style="color:var(--muted);font-size:13px">No batch data imported yet.</p>' : batches.map(b => `
                         <label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px;cursor:pointer">
                             <input type="checkbox" class="crm-batch-check" value="${escHtml(b.batch)}" onchange="updateCrmCampaignRecipientHint()">
-                            ${escHtml(b.batch)} <span style="color:var(--muted);font-size:12px">(${b.count})</span>
+                            ${escHtml(b.batch)} <span style="color:var(--muted);font-size:13px">(${b.count})</span>
                         </label>
                     `).join('')}
                 </div>
@@ -4126,7 +4162,7 @@ async function openCrmCampaignModal() {
                     ${batchStatuses.length === 0 ? '<p style="color:var(--muted);font-size:13px">No batch status data imported yet.</p>' : batchStatuses.map(s => `
                         <label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px;cursor:pointer">
                             <input type="checkbox" class="crm-batch-status-check" value="${escHtml(s.batch_status)}" onchange="updateCrmCampaignRecipientHint()">
-                            ${escHtml(s.batch_status)} <span style="color:var(--muted);font-size:12px">(${s.count})</span>
+                            ${escHtml(s.batch_status)} <span style="color:var(--muted);font-size:13px">(${s.count})</span>
                         </label>
                     `).join('')}
                 </div>
@@ -4137,14 +4173,14 @@ async function openCrmCampaignModal() {
                     ${membershipStatuses.length === 0 ? '<p style="color:var(--muted);font-size:13px">No membership status data imported yet.</p>' : membershipStatuses.map(m => `
                         <label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px;cursor:pointer">
                             <input type="checkbox" class="crm-membership-status-check" value="${escHtml(m.membership_status)}" onchange="updateCrmCampaignRecipientHint()">
-                            ${escHtml(m.membership_status)} <span style="color:var(--muted);font-size:12px">(${m.count})</span>
+                            ${escHtml(m.membership_status)} <span style="color:var(--muted);font-size:13px">(${m.count})</span>
                         </label>
                     `).join('')}
                 </div>
-                <p style="color:var(--muted);font-size:12px;margin:6px 0 0">Leave blank to skip Ex-Members: the Circle is members-only. Tick Ex-Member only for a membership-renewal send.</p>
+                <p style="color:var(--muted);font-size:13px;margin:6px 0 0">Leave blank to skip Ex-Members: the Circle is members-only. Tick Ex-Member only for a membership-renewal send.</p>
             </div>
         </div>
-        <p style="color:var(--muted);font-size:12px;margin:-8px 0 0">
+        <p style="color:var(--muted);font-size:13px;margin:-8px 0 0">
             Leave all blank to include everyone matching the target above. Check any boxes to further restrict to
             just those membership types, batches, and/or batch statuses — works with either targeting mode.
         </p>
@@ -4154,7 +4190,7 @@ async function openCrmCampaignModal() {
                 <input type="checkbox" id="crmCExcludeLeaders" checked>
                 Exclude Circle Leaders from this send
             </label>
-            <p style="color:var(--muted);font-size:12px;margin:4px 0 0">
+            <p style="color:var(--muted);font-size:13px;margin:4px 0 0">
                 Recommended — a contact who is already an Approved Circle Leader won't be emailed "a circle is open
                 near you, register as a participant!" (matched by email against approved circle-leader applications).
             </p>
@@ -4164,7 +4200,7 @@ async function openCrmCampaignModal() {
                 <input type="checkbox" id="crmCExcludeParticipants" checked>
                 Exclude already-registered Participants from this send
             </label>
-            <p style="color:var(--muted);font-size:12px;margin:4px 0 0">
+            <p style="color:var(--muted);font-size:13px;margin:4px 0 0">
                 Recommended — a contact who has already registered as a Participant in some Circle (Pending or
                 Confirmed) won't be re-emailed to join one (matched by email against participant registrations).
             </p>
@@ -4316,7 +4352,7 @@ async function updateCrmCampaignHubSuggestions() {
         container.innerHTML = hubs.map(h => `
             <label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px;cursor:pointer">
                 <input type="checkbox" class="crm-hub-check" value="${escHtml(h.id)}" ${h.isFull ? '' : 'checked'}>
-                ${escHtml(h.city)} — ${escHtml(h.area)} <span style="color:var(--muted);font-size:12px">(${h.participantCount}/${escHtml(h.capacity)}${h.isFull ? ', FULL' : ''})</span>
+                ${escHtml(h.city)} — ${escHtml(h.area)} <span style="color:var(--muted);font-size:13px">(${h.participantCount}/${escHtml(h.capacity)}${h.isFull ? ', FULL' : ''})</span>
             </label>
         `).join('');
     } catch (e) {
@@ -4373,3 +4409,212 @@ async function submitCrmCampaign() {
         if (e.message !== 'Unauthorized') showToast('Could not reach the server.', 'error');
     }
 }
+
+/* ══════════════════════════════════════════════════════
+   COLUMN CHOOSER
+   The applications table carries 16 columns and is 2,273px wide inside a
+   1,134px window, so half of it lives off to the right. The first four
+   columns are sticky, which keeps a row recognisable while you scroll, but
+   the only real fix is letting each person switch off the columns they do
+   not use.
+
+   The choice is stored per table in localStorage, so it is this browser's
+   preference and nobody else's, and it never changes what Export CSV writes:
+   that still carries every column, visible or not.
+
+   Columns are hidden with CSS on the nth-child index rather than by changing
+   the render, so this stays entirely out of the table-building code and the
+   sticky offsets are unaffected.
+══════════════════════════════════════════════════════ */
+
+// Column index -> label, per table. The index is the th position, counting
+// from 1. Six of each are locked: the four identity columns pinned to the
+// left, and Status and Actions pinned to the right. A row with no id and no
+// name is not a row; a row you cannot act on is not much use; and Status is
+// the first thing read when triaging. Locking the two tail columns also keeps
+// the sticky-tail rules in the stylesheet, which address the last two columns
+// by position, pointing at the columns they were written for.
+const COLUMN_SETS = {
+    hubs: {
+        storageKey: 'nfp_admin_cols_hubs',
+        btnId: 'hubColumnsBtn',
+        tableSelector: '#hubTableWrap .data-table',
+        locked: [1, 2, 3, 4, 15, 16],
+        labels: {
+            1: 'Select', 2: 'Reg. ID', 3: 'Full Name', 4: 'Mobile', 5: 'Email',
+            6: 'Membership', 7: 'City', 8: 'Area', 9: 'Address', 10: 'Venue',
+            11: 'Capacity', 12: 'Hosted Before', 13: 'Hosting Frequency',
+            14: 'Date', 15: 'Status', 16: 'Actions',
+        },
+        // Switched off to begin with: the five a reviewer reads in the detail
+        // panel when deciding, not while scanning the list.
+        defaultHidden: [9, 10, 11, 12, 13],
+    },
+    participants: {
+        storageKey: 'nfp_admin_cols_participants',
+        btnId: 'partColumnsBtn',
+        tableSelector: '#partTableWrap .data-table',
+        locked: [1, 2, 3, 4, 12, 13],
+        labels: {
+            1: 'Select', 2: 'Participant ID', 3: 'Full Name', 4: 'Mobile',
+            5: 'Email', 6: 'Membership', 7: 'Circle Host', 8: 'Circle City',
+            9: 'Circle Area', 10: 'Note', 11: 'Registered On', 12: 'Status',
+            13: 'Actions',
+        },
+        defaultHidden: [9, 10],
+    },
+};
+
+function columnPrefs(which) {
+    const set = COLUMN_SETS[which];
+    let hidden;
+    try { hidden = JSON.parse(localStorage.getItem(set.storageKey)); } catch (e) { hidden = null; }
+    if (!Array.isArray(hidden)) hidden = set.defaultHidden.slice();
+    // A locked column can never end up hidden, whatever is in storage.
+    return hidden.filter(i => !set.locked.includes(i) && set.labels[i]);
+}
+
+function saveColumnPrefs(which, hidden) {
+    try { localStorage.setItem(COLUMN_SETS[which].storageKey, JSON.stringify(hidden)); } catch (e) { /* private mode */ }
+}
+
+// One <style> element per table holds the nth-child rules. Rewriting its
+// textContent is a single style recalculation, however many columns changed.
+function applyColumnPrefs(which) {
+    const set = COLUMN_SETS[which];
+    const hidden = columnPrefs(which);
+    const id = 'colStyle-' + which;
+    let el = document.getElementById(id);
+    if (!el) { el = document.createElement('style'); el.id = id; document.head.appendChild(el); }
+    el.textContent = hidden.length
+        ? hidden.map(i => `${set.tableSelector} tr > *:nth-child(${i})`).join(',') + '{display:none}'
+        : '';
+    const btn = document.getElementById(set.btnId);
+    if (btn) {
+        const shown = Object.keys(set.labels).length - hidden.length;
+        btn.setAttribute('title', `Choose which columns this table shows (${shown} of ${Object.keys(set.labels).length} showing)`);
+    }
+}
+
+function applyAllColumnPrefs() {
+    applyColumnPrefs('hubs');
+    applyColumnPrefs('participants');
+}
+
+function closeColumnChooser() {
+    const panel = document.getElementById('colChooserPanel');
+    if (!panel || panel.classList.contains('hidden')) return;
+    const opener = panel.dataset.opener && document.getElementById(panel.dataset.opener);
+    panel.classList.add('hidden');
+    panel.innerHTML = '';
+    if (opener) { opener.setAttribute('aria-expanded', 'false'); opener.focus(); }
+}
+
+function toggleColumnChooser(evt, which) {
+    evt.stopPropagation();
+    const panel = document.getElementById('colChooserPanel');
+    const set = COLUMN_SETS[which];
+    if (!panel || !set) return;
+    const alreadyOpenForThis = !panel.classList.contains('hidden') && panel.dataset.which === which;
+    closeColumnChooser();
+    if (alreadyOpenForThis) return;
+
+    const hidden = columnPrefs(which);
+    const rows = Object.keys(set.labels).map(Number).sort((a, b) => a - b).map(i => {
+        const label = escHtml(set.labels[i]);
+        if (set.locked.includes(i)) {
+            return `<span class="cc-opt cc-locked"><input type="checkbox" checked disabled aria-hidden="true" tabindex="-1">`
+                 + `${label}<span class="cc-locked-note">always on</span></span>`;
+        }
+        return `<label class="cc-opt"><input type="checkbox" value="${i}" ${hidden.includes(i) ? '' : 'checked'}`
+             + ` onchange="onColumnToggle('${which}', ${i}, this.checked)">${label}</label>`;
+    }).join('');
+
+    panel.dataset.which = which;
+    panel.dataset.opener = set.btnId;
+    panel.innerHTML = `<div class="cc-head"><span class="cc-title">Columns</span>`
+        + `<button type="button" class="cc-reset" onclick="resetColumnPrefs('${which}')">Reset</button></div>${rows}`;
+    panel.classList.remove('hidden');
+
+    const btn = document.getElementById(set.btnId);
+    if (btn) {
+        btn.setAttribute('aria-expanded', 'true');
+        const r = btn.getBoundingClientRect();
+        panel.style.top  = (window.scrollY + r.bottom + 6) + 'px';
+        // Kept on screen when the button sits near the right edge.
+        const left = Math.min(window.scrollX + r.left, window.scrollX + window.innerWidth - panel.offsetWidth - 12);
+        panel.style.left = Math.max(window.scrollX + 12, left) + 'px';
+    }
+    const first = panel.querySelector('input:not([disabled])');
+    if (first) first.focus();
+}
+
+function onColumnToggle(which, index, checked) {
+    const hidden = columnPrefs(which);
+    const next = checked ? hidden.filter(i => i !== index) : hidden.concat([index]);
+    saveColumnPrefs(which, next);
+    applyColumnPrefs(which);
+}
+
+function resetColumnPrefs(which) {
+    saveColumnPrefs(which, COLUMN_SETS[which].defaultHidden.slice());
+    applyColumnPrefs(which);
+    const btn = document.getElementById(COLUMN_SETS[which].btnId);
+    closeColumnChooser();
+    if (btn) toggleColumnChooser({ stopPropagation() {} }, which);
+}
+
+document.addEventListener('click', e => {
+    const panel = document.getElementById('colChooserPanel');
+    if (!panel || panel.classList.contains('hidden')) return;
+    if (panel.contains(e.target)) return;
+    if (e.target.closest('#' + COLUMN_SETS.hubs.btnId) || e.target.closest('#' + COLUMN_SETS.participants.btnId)) return;
+    closeColumnChooser();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeColumnChooser(); });
+// The script tag sits at the end of the body, so DOMContentLoaded may already
+// have fired by the time this runs; cover both.
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyAllColumnPrefs);
+else applyAllColumnPrefs();
+
+/* ══════════════════════════════════════════════════════
+   STICKY TAIL (Status + Actions)
+   The stylesheet pins the last column to the right edge and the one before it
+   just inside, so both ends of a row stay on screen while the detail columns
+   scroll between them. Status sits at right:var(--act-w), which is the width
+   of the Actions column, and that is only knowable once the rows are drawn:
+   measure it here after each render and whenever the layout changes.
+══════════════════════════════════════════════════════ */
+function syncStickyActionWidth() {
+    for (const sel of ['#hubTableWrap .data-table', '#partTableWrap .data-table']) {
+        const table = document.querySelector(sel);
+        if (!table) continue;
+        const headCells = table.querySelectorAll('thead th');
+        // Only worth pinning the tail when there is a Status column in front of
+        // the Actions column and some rows to read.
+        if (headCells.length < 3 || !table.querySelector('tbody tr')) {
+            table.classList.remove('sticky-tail');
+            continue;
+        }
+        const last = headCells[headCells.length - 1];
+        table.style.setProperty('--act-w', Math.round(last.getBoundingClientRect().width) + 'px');
+        table.classList.add('sticky-tail');
+    }
+}
+
+// Rows are redrawn on filter, search, edition switch and after every action,
+// and the Actions column changes width when the mix of statuses changes. A
+// ResizeObserver on each table keeps the measurement honest without having to
+// find and patch every one of those call sites.
+if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => syncStickyActionWidth());
+    const watchTables = () => {
+        for (const sel of ['#hubTableWrap .data-table', '#partTableWrap .data-table']) {
+            const t = document.querySelector(sel);
+            if (t && !t.dataset.roWatched) { ro.observe(t); t.dataset.roWatched = '1'; }
+        }
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchTables);
+    else watchTables();
+}
+window.addEventListener('resize', syncStickyActionWidth);

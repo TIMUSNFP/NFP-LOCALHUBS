@@ -7,30 +7,33 @@
 ══════════════════════════════════════════════════════ */
 
 /* === BRAND FONTS === */
+/* Shared with the participants and Circle Leaders pages. These are the woff2
+   cuts in /shared/fonts: the admin used to load 2.4 MB of TTF from its own
+   Fonts-20260608T063024Z-3-001 folder for the same four faces. */
 @font-face {
     font-family: 'The Youngest Serif';
-    src: url('Fonts-20260608T063024Z-3-001/Fonts/The Youngest Serif-Book.ttf') format('truetype');
+    src: url('/shared/fonts/youngest-serif-400.woff2') format('woff2');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
 }
 @font-face {
     font-family: 'The Youngest Serif';
-    src: url('Fonts-20260608T063024Z-3-001/Fonts/The Youngest Serif-D.ttf') format('truetype');
+    src: url('/shared/fonts/youngest-serif-700.woff2') format('woff2');
     font-weight: 700;
     font-style: normal;
     font-display: swap;
 }
 @font-face {
     font-family: 'Lato';
-    src: url('Fonts-20260608T063024Z-3-001/Fonts/Lato-Regular.ttf') format('truetype');
+    src: url('/shared/fonts/lato-400.woff2') format('woff2');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
 }
 @font-face {
     font-family: 'Lato';
-    src: url('Fonts-20260608T063024Z-3-001/Fonts/Lato-Medium.ttf') format('truetype');
+    src: url('/shared/fonts/lato-500.woff2') format('woff2');
     font-weight: 500;
     font-style: normal;
     font-display: swap;
@@ -38,7 +41,11 @@
 
 /* === VARIABLES === */
 :root {
-    --fs-xs:   12px;
+    /* 13px, not 12. Badges, stat-card captions, column headers, chart labels
+       and the sidebar section labels all read from this one token, and at 12px
+       every one of them sat under the 13px floor this project holds itself to.
+       Raising the token fixed roughly 300 instances per screen in one line. */
+    --fs-xs:   13px;
     --fs-sm:   14px;
     --fs-base: 16px;
     --fs-lg:   22px;
@@ -80,7 +87,7 @@
     --radius-lg:     16px;
     --radius-xl:     22px;
     --radius-pill:   100px;
-    --nav-height:    56px;
+    --nav-height:    0px;   /* no logo navbar; see the NAVBAR note below */
     --sidebar-w:     256px;
     --transition:    0.18s cubic-bezier(.4,0,.2,1);
     --ease-out:      cubic-bezier(.16,1,.3,1);
@@ -103,7 +110,11 @@
 /* The parts nobody draws explicitly still ship with the design — themed here
    once instead of left at browser defaults. */
 ::selection { background: rgba(255,80,0,.22); color: var(--dark); }
-:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+/* #FF5000 against white is 3.08:1 — it clears the 3:1 floor for a focus
+   indicator, but only just, and the ring often lands on the pale grey table
+   banding rather than pure white. --brand-ink is 5.2:1 and is the same orange
+   used everywhere else that carries meaning. */
+:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; border-radius: 4px; }
 .data-table td, .data-table th, .sc-val, .kpi-big, .td-id { font-variant-numeric: tabular-nums; }
 
 /* === RESET === */
@@ -136,39 +147,13 @@ ul { list-style: none; }
 .page.active { display: block; }
 #adminDashboard.active { display: flex; flex-direction: column; }
 
-/* === NAVBAR (minimal, internal tool) === */
-.navbar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: var(--nav-height);
-    background: var(--white);
-    border-bottom: 1px solid var(--border);
-    z-index: 1000;
-    box-shadow: var(--shadow-sm);
-    transition: box-shadow var(--transition);
-}
-.navbar.scrolled { box-shadow: var(--shadow-md); }
-.nav-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 24px;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    gap: 32px;
-}
-.nav-logo {
-    font-size: var(--fs-lg);
-    font-weight: 800;
-    cursor: pointer;
-    flex-shrink: 0;
-}
-.logo-network { color: var(--dark); }
-.logo-fp { color: var(--primary); }
+/* === NAVBAR === */
+/* The logo navbar is gone. This is an internal tool you sign into, and the
+   sidebar already names it (NFP Circles / Admin); a second brand bar above it
+   cost ~56px of vertical room on every screen, which is a table row. The
+   token stays at 0 so the layout offsets below keep reading cleanly, and the
+   login screen, which has no sidebar, sets its own padding. */
 
-/* Logo image sizes */
 /* Self-hosted SVG icon sprite (see index.html <symbol> defs) — sized off the
    parent's font-size and colored via currentColor, so it drops into any
    text/button context without extra markup. */
@@ -178,12 +163,14 @@ ul { list-style: none; }
 .icon-dot.off { background: #fff; }
 
 .logo-img { display: block; object-fit: contain; }
-.logo-img-nav     { height: 34px; width: auto; }
 .logo-img-login   { height: 112px; width: auto; margin: 0 auto 4px; }
 
 /* === BUTTONS === */
 .btn-primary {
-    background: var(--primary);
+    /* White on #FF5000 is 3.28:1. --brand-ink (#C23C00) carries white at
+       5.2:1 and is the same orange already used by the active sidebar link
+       and the active filter chip, so nothing shifts in the palette. */
+    background: var(--brand-ink);
     color: var(--white);
     padding: 10px 22px;
     border-radius: var(--radius-sm);
@@ -193,7 +180,7 @@ ul { list-style: none; }
     letter-spacing: .1px;
     box-shadow: var(--shadow-xs);
 }
-.btn-primary:hover { background: var(--primary-dark); box-shadow: var(--shadow-sm); }
+.btn-primary:hover { background: var(--brand-ink-deep); box-shadow: var(--shadow-sm); }
 .btn-primary:active { transform: translateY(1px); box-shadow: none; }
 .btn-outline {
     background: transparent;
@@ -267,7 +254,7 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: calc(var(--nav-height) + 40px) 24px 40px;
+    padding: 40px 24px;
     background:
         radial-gradient(560px circle at 18% 15%, rgba(255,80,0,.16), transparent 60%),
         linear-gradient(160deg, #101114 0%, #17181C 55%, #0D0D0F 100%);
@@ -382,6 +369,7 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
     padding: 4px 12px 7px;
 }
 .sb-link {
+    min-height: 44px;
     display: flex;
     align-items: center;
     gap: 11px;
@@ -476,6 +464,7 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
 .admin-page-title { font-size: var(--fs-lg); font-weight: 700; color: var(--dark); flex: 1; letter-spacing: -.1px; }
 .topbar-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .btn-export {
+    min-height: 38px;
     background: var(--white);
     border: 1px solid var(--border);
     color: var(--text);
@@ -582,6 +571,7 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
     width: 100%;
 }
 .filter-bar .btn-export {
+    min-height: 38px;
     border-radius: var(--radius-pill);
     flex-shrink: 0;
 }
@@ -594,13 +584,15 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
     margin-left: auto;
     flex-shrink: 1;
     min-width: 0;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding: 2px 2px 8px;
-    scrollbar-width: thin;
+    /* This used to be nowrap inside overflow-x:auto. With nine to eleven
+       controls, that hid most of the toolbar in a sideways scroll strip with
+       no sign of what was in it. Wrapping onto a second line shows all of
+       them, which is what a toolbar is for. */
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 8px;
+    padding: 2px 2px 4px;
 }
-.action-btn-row::-webkit-scrollbar { height: 6px; }
-.action-btn-row::-webkit-scrollbar-thumb { background: var(--border); border-radius: var(--radius-pill); }
 .action-btn-row .btn-export { white-space: nowrap; }
 /* Form open/close toggle sits to the right as a clear status control. */
 .filter-bar .form-toggle {
@@ -632,6 +624,7 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
     color: var(--muted);
 }
 .edition-select {
+    min-height: 24px;
     border: none;
     background: transparent;
     font-size: var(--fs-sm);
@@ -641,14 +634,19 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
     outline: none;
     min-width: 90px;
 }
+/* Start New Edition advances the whole site to a new edition and cannot be
+   undone from this screen. It used to be the only solid orange button in the
+   toolbar, so it read as the thing to press, sitting one button along from
+   "Send Roster to All Approved". It is a rare, consequential action: it keeps
+   the orange, as an outline, so it is still findable without being loud. */
 .btn-start-edition {
-    background: var(--brand-ink);
-    border-color: var(--primary);
-    color: var(--white);
+    background: var(--white);
+    border-color: var(--brand-ink);
+    color: var(--brand-ink);
 }
-.btn-start-edition:hover {
-    background: var(--primary-dark);
-    border-color: var(--primary-dark);
+.btn-start-edition:hover, .btn-start-edition:focus-visible {
+    background: var(--brand-ink);
+    border-color: var(--brand-ink);
     color: var(--white);
 }
 
@@ -676,11 +674,15 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
 
 /* Checkbox column (bulk select) */
 .th-checkbox-col, .td-checkbox-col { text-align: center; padding-left: 12px !important; padding-right: 4px !important; }
+/* 16px was below the 24px WCAG 2.2 AA target minimum, and this is the control
+   you run down a list to bulk-select with. Sized on width/height rather than
+   padding: browsers ignore padding on a native checkbox, so a padded 18px box
+   still measures 18px to a pointer. The 52px row gives it the room. */
 .th-checkbox-col input[type="checkbox"], .td-checkbox-col input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
+    width: 24px;
+    height: 24px;
     cursor: pointer;
-    accent-color: var(--primary);
+    accent-color: var(--brand-ink);
 }
 
 .search-box {
@@ -721,6 +723,7 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
 .search-clear:hover { background: var(--bg); color: var(--dark); }
 .filter-chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip {
+    min-height: 38px;
     padding: 7px 15px;
     border-radius: var(--radius-pill);
     font-size: var(--fs-sm);
@@ -799,6 +802,8 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
 /* Excel-style column filter buttons in table headers */
 .th-inner { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .col-filter-btn {
+    min-width: 26px;
+    min-height: 26px;
     background: none;
     border: none;
     cursor: pointer;
@@ -868,7 +873,8 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
 .data-table tbody tr:hover { background: #FAFAFB; }
 .data-table tbody tr + tr td { border-top: 1px solid var(--border); }
 .data-table td {
-    padding: 12px 16px;
+    height: 52px;            /* even bands; nothing in a row wraps any more */
+    padding: 8px 16px;
     font-size: var(--fs-sm);
     color: var(--text);
     vertical-align: middle;
@@ -878,7 +884,7 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
     white-space: nowrap;
 }
 .td-name { font-weight: 600; color: var(--dark); }
-.td-id { font-family: monospace; font-size: var(--fs-xs); color: var(--primary); font-weight: 600; }
+.td-id { font-family: monospace; font-size: var(--fs-xs); color: var(--brand-ink); font-weight: 600; }
 .td-email { color: var(--muted); }
 
 /* Status Badges */
@@ -902,41 +908,89 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
 .badge-merged { background: var(--info-bg); color: var(--info); }
 .badge-merged::before { background: var(--info); }
 
-/* Action Buttons — resting state is a quiet neutral ghost button (icon-less
-   text still color-coded so the verb reads at a glance), with the full
-   tinted treatment reserved for hover/focus. A data row can carry 4-6 of
-   these; keeping every one lit at rest was the busiest part of the old UI. */
-.action-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+/* Action Buttons — one row per record, never wrapping.
+   These used to be text buttons on flex-wrap:wrap. An Approved application
+   carries seven of them, so every such row grew to 207px and a 1440x950
+   screen showed two and a half records. As square icon buttons on a single
+   line the same seven fit in one 34px row, so the table shows about fourteen.
+   An icon alone does not say what it does, so every one of these is built by
+   actBtn() in script.js, which requires both a title (hover) and an
+   aria-label (screen reader and keyboard); none is ever emitted bare. */
+.action-btns { display: flex; gap: 3px; flex-wrap: nowrap; align-items: center; }
+
 .act-btn {
     padding: 5px 10px;
     border-radius: 7px;
-    font-size: var(--fs-xs);
+    font-size: 13px;
     font-weight: 600;
     transition: background .12s var(--ease-out), border-color .12s var(--ease-out), color .12s var(--ease-out);
     border: 1px solid var(--border);
     background: var(--white);
     white-space: nowrap;
 }
-.act-approve { color: var(--success); }
-.act-approve:hover, .act-approve:focus-visible { background: var(--success-bg); border-color: var(--success); }
-.act-reject { color: var(--danger); }
-.act-reject:hover, .act-reject:focus-visible { background: var(--danger-bg); border-color: var(--danger); }
-.act-view { color: var(--info); }
-.act-view:hover, .act-view:focus-visible { background: var(--info-bg); border-color: var(--info); }
-.act-reset { color: var(--warning); }
-.act-reset:hover, .act-reset:focus-visible { background: var(--warning-bg); border-color: var(--warning); }
-.act-delete { color: var(--danger); }
-.act-delete:hover, .act-delete:focus-visible { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+/* The square form used inside table rows. 34px clears the WCAG 2.2 AA target
+   minimum (24px) with room to spare on a mouse; coarse pointers get 44px. */
+.act-btn.act-icon {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;          /* .icon is 1em, so this sets the glyph size */
+    color: var(--muted);
+}
+.act-btn.act-icon .icon { stroke-width: 2; }
+@media (pointer: coarse) {
+    .act-btn.act-icon { width: 44px; height: 44px; }
+    .action-btns { gap: 4px; }
+}
+
+/* A hairline before the destructive button, so Delete is never the next thing
+   along from View — it reads as a separate group. */
+.act-sep {
+    display: inline-block;
+    width: 1px;
+    height: 20px;
+    background: var(--border-strong);
+    flex-shrink: 0;
+    /* Pushes Delete to the right edge of the column. A Pending row carries
+       four actions and an Approved one seven, so without this the trash can
+       sat at a different x on every other row — exactly the button you do not
+       want moving under the pointer as you work down a list. The safe actions
+       still start at a fixed left edge; only the gap between them grows. */
+    margin: 0 5px 0 auto;
+}
+
+/* Resting state is a quiet neutral; the colour arrives on hover and focus, so
+   a row of seven does not sit there lit up. */
+.act-approve:hover, .act-approve:focus-visible { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+.act-reject:hover,  .act-reject:focus-visible  { background: var(--danger-bg);  border-color: var(--danger);  color: var(--danger); }
+.act-view:hover,    .act-view:focus-visible    { background: var(--info-bg);    border-color: var(--info);    color: var(--info); }
+.act-reset:hover,   .act-reset:focus-visible   { background: var(--warning-bg); border-color: var(--warning); color: var(--warning); }
+.act-delete:hover,  .act-delete:focus-visible  { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+/* Text action buttons outside table rows (bulk bar, modals) keep their colour
+   at rest, because there are only ever a few and the verb has to read. */
+.act-btn:not(.act-icon).act-approve { color: var(--success); }
+.act-btn:not(.act-icon).act-reject  { color: var(--danger); }
+.act-btn:not(.act-icon).act-view    { color: var(--info); }
+.act-btn:not(.act-icon).act-reset   { color: var(--warning); }
+.act-btn:not(.act-icon).act-delete  { color: var(--danger); }
 
 /* Clickable name links inside table cells */
 .name-link {
+    /* 24px tall so the click target clears the WCAG 2.2 AA minimum; the text
+       itself is unchanged, the box around it just stops being shorter. */
+    display: inline-flex; align-items: center; min-height: 24px;
     background: none; border: none; padding: 0; margin: 0;
-    font: inherit; font-weight: 600; color: var(--primary);
+    font: inherit; font-weight: 600; color: var(--brand-ink);
     cursor: pointer; text-align: left;
     text-decoration: underline; text-decoration-color: transparent;
     transition: text-decoration-color .15s, color .15s;
 }
-.name-link:hover { color: var(--primary-dark); text-decoration-color: var(--primary-dark); }
+.name-link:hover { color: var(--brand-ink-deep); text-decoration-color: var(--brand-ink-deep); }
 
 /* Table scrollbar */
 .table-wrap::-webkit-scrollbar          { height: 5px; }
@@ -1001,6 +1055,7 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
     gap: 3px;
 }
 .ast-btn {
+    min-height: 38px;
     padding: 7px 15px;
     border-radius: var(--radius-pill);
     font-size: var(--fs-sm);
@@ -1373,7 +1428,6 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
 
 /* ─── 768px: Large mobile / tablet portrait ─── */
 @media (max-width: 768px) {
-    :root { --nav-height: 52px; }
 
     /* ── Admin login ── */
     .login-card { padding: 32px 20px; }
@@ -1450,8 +1504,12 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
 
 /* ─── 480px: Small mobile ─── */
 @media (max-width: 480px) {
-    /* ── Stats: single column ── */
-    .stats-grid { grid-template-columns: 1fr; gap: 10px; }
+    /* ── Stats: two columns, not one ──
+       Four stat cards stacked one per row ate 280px of a phone screen before
+       a single table row appeared. Two across fits the same four numbers in
+       half the height and they are still comfortably readable. ── */
+    .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    #tabParticipants .stats-grid { grid-template-columns: repeat(2, 1fr); }
     .stat-card { flex-direction: row; align-items: center; }
 
     /* ── Admin topbar ── */
@@ -1471,7 +1529,7 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
     /* ── Login ── */
     .login-card { padding: 28px 16px; border-radius: var(--radius-lg); }
     .login-card h2 { font-size: var(--fs-lg); }
-    .admin-login-wrapper { padding: calc(var(--nav-height) + 20px) 16px 20px; }
+    .admin-login-wrapper { padding: 20px 16px; }
 
     /* ── Analytics ── */
     .analytics-grid { gap: 12px; grid-template-columns: 1fr; }
@@ -1482,7 +1540,6 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
 
 /* ─── 380px: Very small mobile (iPhone SE, older Android) ─── */
 @media (max-width: 380px) {
-    :root { --nav-height: 48px; }
 
     .nav-logo { font-size: var(--fs-lg); }
     .nav-container { padding: 0 14px; gap: 8px; }
@@ -1490,11 +1547,108 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
     /* ── Login ── */
     .login-card { padding: 24px 14px; }
     .login-card h2 { font-size: var(--fs-lg); }
-    .admin-login-wrapper { padding: calc(var(--nav-height) + 16px) 14px 16px; }
+    .admin-login-wrapper { padding: 16px 14px; }
 
     /* ── Admin ── */
     .admin-topbar { padding: 0 10px; height: 50px; }
     .admin-tab { padding: 74px 14px 14px; }
     .stat-card { padding: 10px 12px; }
     .sc-val { font-size: var(--fs-base); }
+}
+
+/* ══════════════════════════════════════════════════════
+   COLUMN CHOOSER
+   Which columns a table shows. Stored per table in localStorage, so it is
+   this browser's preference and nobody else's. It never changes what
+   Export CSV writes: that still carries every column.
+══════════════════════════════════════════════════════ */
+.col-chooser {
+    position: absolute;
+    z-index: 1200;
+    min-width: 232px;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 8px;
+    background: var(--white);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+.col-chooser.hidden { display: none; }
+.cc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 8px 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4px;
+}
+.cc-title { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); }
+.cc-reset {
+    font-size: var(--fs-xs); font-weight: 600; color: var(--brand-ink);
+    background: none; border: none; cursor: pointer; padding: 4px 6px; border-radius: 6px;
+}
+.cc-reset:hover, .cc-reset:focus-visible { background: var(--secondary); }
+.cc-opt {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 8px; border-radius: 7px; cursor: pointer;
+    font-size: var(--fs-sm); color: var(--text);
+    min-height: 36px;
+}
+.cc-opt:hover { background: var(--bg); }
+.cc-opt input { width: 16px; height: 16px; accent-color: var(--primary); flex-shrink: 0; cursor: pointer; }
+/* The identity columns are what keep a row recognisable while you scroll
+   sideways, so they are pinned and cannot be switched off. */
+.cc-opt.cc-locked { color: var(--muted); cursor: default; }
+.cc-opt.cc-locked:hover { background: none; }
+.cc-locked-note { font-size: var(--fs-xs); color: var(--muted); margin-left: auto; }
+
+/* Toolbar grouping. A hairline, not a heading: it separates "look at the
+   list" from "send mail to real people" from "change the edition". */
+.tb-sep {
+    width: 1px;
+    align-self: stretch;
+    min-height: 24px;
+    margin: 0 4px;
+    background: var(--border-strong);
+    flex-shrink: 0;
+}
+
+
+/* ══════════════════════════════════════════════════════
+   STICKY TAIL (Status + Actions)
+   The identity columns (select, id, name, mobile) are already pinned to the
+   left, so a row stays recognisable while you scroll sideways. Without the
+   same treatment on the right, Status and Actions sat off the end of a
+   1,630px table in a 1,134px window: you could see who a row was, but had to
+   scroll to do anything about it. Pinning both ends means only the detail
+   scrolls between them.
+
+   Above 1024px only. Narrower than that the two pinned ends are wider than
+   the viewport between them, so they overlap and bury the row they belong
+   to; the table then behaves as it always did, scrolling sideways with just
+   the identity columns pinned.
+
+   --act-w is the measured width of the Actions column, set by
+   syncStickyActionWidth() in script.js after each render and on resize; the
+   fallback only has to be sane until that first measurement lands.
+══════════════════════════════════════════════════════ */
+@media (min-width: 1025px) {
+    .data-table tr > *:last-child {
+        position: sticky;
+        right: 0;
+        z-index: 3;
+        background: var(--white);
+    }
+    .data-table.sticky-tail tr > *:nth-last-child(2) {
+        position: sticky;
+        right: var(--act-w, 300px);
+        z-index: 3;
+        background: var(--white);
+        box-shadow: -3px 0 8px rgba(0,0,0,.08);
+    }
+    .data-table:not(.sticky-tail) tr > *:last-child { box-shadow: -3px 0 8px rgba(0,0,0,.08); }
+    .data-table thead tr > *:last-child,
+    .data-table.sticky-tail thead tr > *:nth-last-child(2) { z-index: 6; background: #FAFAFA; }
 }
