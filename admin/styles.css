@@ -1652,3 +1652,20 @@ select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http
     .data-table thead tr > *:last-child,
     .data-table.sticky-tail thead tr > *:nth-last-child(2) { z-index: 6; background: #FAFAFA; }
 }
+
+/* ═══════════════ RETURNING PARTICIPANTS ═══════════════ */
+/* The caveat line above the table. It says what the numbers do not cover, so
+   it has to be readable rather than a greyed-out footnote - same size as the
+   body text, with enough contrast to actually get read. */
+.r-caveat{display:flex;gap:10px;align-items:flex-start;margin:0 0 18px;
+  padding:12px 16px;border-radius:8px;background:#FFF8F0;
+  border:1px solid #F2D9BE;color:#5A4632;font-size:13px;line-height:1.55}
+.r-caveat .icon{flex:none;width:17px;height:17px;margin-top:1px;color:#B45309}
+.r-caveat strong{color:#3D2F22}
+
+/* An edition number in the "Which Editions" column. Small, but a chip rather
+   than bare text so 1 2 3 reads as three editions, not the number 123. */
+.r-ed{display:inline-flex;align-items:center;justify-content:center;
+  min-width:24px;height:24px;padding:0 7px;margin-right:4px;
+  border-radius:5px;background:#EEF2F7;color:#334155;
+  font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}

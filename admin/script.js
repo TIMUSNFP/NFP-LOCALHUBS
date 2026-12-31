@@ -761,9 +761,13 @@ async function showAdminTab(tab, linkEl) {
     const targetTab = document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1));
     if (targetTab) targetTab.classList.remove('hidden');
     if (linkEl) linkEl.classList.add('active');
+    // Tell a screen reader which tab is open, not just show it in colour.
+    document.querySelectorAll('.sb-link').forEach(l => l.removeAttribute('aria-current'));
+    if (linkEl) linkEl.setAttribute('aria-current', 'page');
     const title = document.getElementById('adminPageTitle');
     const titleMap = {
         applications: 'Applications', analytics: 'Analytics', participants: 'Participant Registrations',
+        returning: 'Returning Participants',
         crmContacts: 'NFP Circle CRM — Contacts', crmCampaigns: 'NFP Circle CRM — Campaigns',
     };
     if (title) title.textContent = titleMap[tab] || (tab.charAt(0).toUpperCase() + tab.slice(1));
@@ -782,6 +786,10 @@ async function showAdminTab(tab, linkEl) {
         await loadParticipants();
         updateParticipantStats();
         applyParticipantFilters();
+    }
+    if (tab === 'returning') {
+        await loadReturning();
+        renderReturning();
     }
     if (tab === 'crmContacts') {
         await loadCrmContacts();
@@ -4618,3 +4626,194 @@ if (typeof ResizeObserver !== 'undefined') {
     else watchTables();
 }
 window.addEventListener('resize', syncStickyActionWidth);
+
+
+// ═══════════════════ RETURNING PARTICIPANTS ═══════════════════
+// Who registered for more than one edition.
+//
+// This reads /api/admin/participants with NO edition filter, which already
+// returns every participant across every edition. No new endpoint, no schema
+// change - the grouping happens here in the browser.
+//
+// Why the matching is on email: `participants` has a per-registration id and
+// no person id at all. The same human registering for edition 1 and edition 2
+// produces two rows with nothing linking them. Email is the only field people
+// reliably reuse. Mobile is checked too, but only to WARN when it finds more
+// returners than email did, which means someone used two addresses - it is not
+// used for the table, because a shared family number would merge two people
+// into one, and silently inventing a merge is worse than missing one.
+//
+// Cancelled registrations are excluded. Someone who signed up for edition 2
+// and cancelled did not come back.
+
+let returningRows  = [];   // one row per person who joined 2+ editions
+let returningStats = null;
+let rFilterEditions = 'all';
+
+// Everyone, every edition. Separate from allParticipants, which is scoped to
+// whichever edition the Registrations tab is viewing.
+async function loadReturning() {
+    try {
+        const res = await adminFetch(`${API_BASE}/api/admin/participants`);
+        if (!res.ok) { showToast('Failed to load participants.', 'error'); return; }
+        computeReturning(await res.json());
+    } catch (e) {
+        if (e.message !== 'Unauthorized') showToast('Could not reach the server.', 'error');
+    }
+}
+
+// Last 10 digits, so +91 / 0 prefixes and spaces do not split one person in two.
+function mobileKey(m) {
+    const d = String(m || '').replace(/\D/g, '');
+    return d.length >= 10 ? d.slice(-10) : '';
+}
+
+function computeReturning(all) {
+    const live = (all || []).filter(p => p.status !== 'Cancelled');
+
+    const byEmail = new Map();
+    for (const p of live) {
+        const key = String(p.email || '').trim().toLowerCase();
+        if (!key) continue;
+        if (!byEmail.has(key)) {
+            byEmail.set(key, { email: key, name: p.fullName || '', editions: new Set(),
+                               registrations: 0, cities: new Set(), latest: null, latestAt: '' });
+        }
+        const r = byEmail.get(key);
+        r.registrations++;
+        if (p.edition != null) r.editions.add(p.edition);
+        if (p.hubCity) r.cities.add(p.hubCity);
+        // keep the most recent name and status, not the first one seen
+        const at = p.registeredAt || '';
+        if (at >= r.latestAt) { r.latestAt = at; r.latest = p.status; if (p.fullName) r.name = p.fullName; }
+    }
+
+    // Does matching on mobile find returners that email missed?
+    const mobEd = new Map();
+    for (const p of live) {
+        const k = mobileKey(p.mobile);
+        if (!k) continue;
+        if (!mobEd.has(k)) mobEd.set(k, new Set());
+        if (p.edition != null) mobEd.get(k).add(p.edition);
+    }
+    const byMobileCount = [...mobEd.values()].filter(s => s.size > 1).length;
+
+    returningRows = [...byEmail.values()]
+        .filter(r => r.editions.size > 1)
+        .map(r => ({ ...r, editionList: [...r.editions].sort((a, b) => a - b),
+                     cityList: [...r.cities].sort() }))
+        .sort((a, b) => b.editions.size - a.editions.size || a.name.localeCompare(b.name));
+
+    const people = byEmail.size;
+    returningStats = {
+        people,
+        returned: returningRows.length,
+        rate: people ? Math.round(1000 * returningRows.length / people) / 10 : 0,
+        most: returningRows.length ? returningRows[0].editions.size : 0,
+        byMobileCount,
+    };
+}
+
+function clearReturningSearch() {
+    const el = document.getElementById('rSearchInput');
+    if (el) { el.value = ''; el.focus(); }
+    renderReturning();
+}
+
+// Small local helper: the other tabs set each stat inline, but this tab sets
+// four in a row and a missing element should not throw.
+function setReturningText(id, v) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = v;
+}
+
+function renderReturning() {
+    const st = returningStats;
+    if (st) {
+        setReturningText('rStatPeople',   st.people);
+        setReturningText('rStatReturned', st.returned);
+        setReturningText('rStatRate',     st.rate + '%');
+        setReturningText('rStatMost',     st.most);
+        // Only warn when mobile actually finds more. Saying nothing when the two
+        // agree is the honest default; a permanent warning teaches people to
+        // ignore it.
+        const hint = document.getElementById('rMobileHint');
+        if (hint) {
+            hint.textContent = st.byMobileCount > st.returned
+                ? ` Matching on mobile number instead finds ${st.byMobileCount}, so about `
+                  + `${st.byMobileCount - st.returned} more may have used a second email address.`
+                : '';
+        }
+    }
+
+    // Edition chips, built from the editions people actually joined
+    const chips = document.getElementById('rFilterChips');
+    if (chips && !chips.dataset.built && returningRows.length) {
+        const eds = [...new Set(returningRows.flatMap(r => r.editionList))].sort((a, b) => a - b);
+        chips.innerHTML = `<button class="chip active" data-red="all" onclick="setRFilter('all', this)">All</button>`
+            + eds.map(e => `<button class="chip" data-red="${e}" onclick="setRFilter('${e}', this)">Edition ${e}</button>`).join('');
+        chips.dataset.built = '1';
+    }
+
+    const q = (document.getElementById('rSearchInput')?.value || '').trim().toLowerCase();
+    const rows = returningRows.filter(r => {
+        if (rFilterEditions !== 'all' && !r.editionList.includes(Number(rFilterEditions))) return false;
+        if (!q) return true;
+        return r.name.toLowerCase().includes(q) || r.email.includes(q);
+    });
+
+    const body  = document.getElementById('rTableBody');
+    const empty = document.getElementById('rTableEmpty');
+    const wrap  = document.getElementById('rTableWrap');
+    if (!body) return;
+    body.innerHTML = rows.map(r => `
+        <tr>
+            <td><span class="name-link">${escHtml(r.name || '(no name)')}</span></td>
+            <td>${escHtml(r.email)}</td>
+            <td><strong>${r.editions.size}</strong></td>
+            <td>${r.editionList.map(e => `<span class="r-ed">${e}</span>`).join('')}</td>
+            <td>${r.registrations}</td>
+            <td>${escHtml(r.cityList.join(', ')) || '-'}</td>
+            <td>${statusBadge(r.latest || 'Confirmed')}</td>
+        </tr>`).join('');
+    if (empty) empty.style.display = rows.length ? 'none' : '';
+    if (wrap)  wrap.querySelector('table').style.display = rows.length ? '' : 'none';
+}
+
+function setRFilter(v, el) {
+    rFilterEditions = v;
+    document.querySelectorAll('#rFilterChips .chip').forEach(c => c.classList.remove('active'));
+    if (el) el.classList.add('active');
+    renderReturning();
+}
+
+function exportReturningCSV() {
+    if (!returningRows.length) { showToast('Nothing to export yet.', 'error'); return; }
+    const head = ['Name', 'Email', 'Editions Joined', 'Which Editions', 'Registrations', 'Cities', 'Latest Status'];
+    const esc  = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+    const lines = [head.map(esc).join(',')].concat(returningRows.map(r => [
+        r.name, r.email, r.editions.size, r.editionList.join(' / '),
+        r.registrations, r.cityList.join(' / '), r.latest || '',
+    ].map(esc).join(',')));
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `returning-participants-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+}
+
+
+// ═══════════════════ SIDEBAR KEYBOARD ACCESS ═══════════════════
+// The sidebar links are <a> elements with no href, which browsers leave out of
+// the tab order completely - so before this, a keyboard-only admin could not
+// reach the navigation at all and could never leave the Applications tab.
+// They now carry role="button" and tabindex="0" (see index.html); a button has
+// to answer Enter and Space, which an <a> does not do on its own.
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+    const link = e.target.closest && e.target.closest('.sb-link');
+    if (!link) return;
+    e.preventDefault();   // stop Space scrolling the page
+    link.click();
+});
