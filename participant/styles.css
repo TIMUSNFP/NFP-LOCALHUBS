@@ -226,35 +226,48 @@ section[id],header[id]{scroll-margin-top:calc(var(--nav-height) + 12px)}
 
 /* ══════════════════ WHAT ARE NFP CIRCLES? ══════════════════ */
 .lh-what-section{padding-block:var(--rhythm);background:var(--white)}
-.lh-what-steps{display:grid;grid-template-columns:1fr 1fr;
+/* One lead statement across the full width, then three supports under it, so
+   the eye has somewhere to land instead of four blocks of equal weight. */
+.lh-what-steps{display:grid;grid-template-columns:repeat(3,1fr);
   column-gap:clamp(28px,4vw,64px);row-gap:clamp(26px,3vw,40px)}
-.lh-what-steps li{padding-top:20px;border-top:2px solid var(--brand)}
-.lh-what-steps li+li+li{border-top-color:var(--border)}
+.lh-what-steps li{padding-top:20px;border-top:1px solid var(--border)}
 .lh-what-steps h3{font-size:22px;margin-bottom:8px}
 .lh-what-steps p{color:var(--muted);font-size:16px;max-width:46ch}
+.lh-what-steps .lh-step-lead{grid-column:1/-1;border-top-width:2px;
+  border-top-color:var(--brand)}
+.lh-what-steps .lh-step-lead h3{font-size:clamp(26px,3.2vw,34px);
+  line-height:1.15;margin-bottom:10px}
+.lh-what-steps .lh-step-lead p{font-size:clamp(17px,1.5vw,19px);
+  color:var(--text);max-width:56ch}
+@media (max-width:860px){.lh-what-steps{grid-template-columns:1fr 1fr}}
 @media (max-width:720px){.lh-what-steps{grid-template-columns:1fr}}
 
-.lh-what-themes{margin-top:clamp(44px,5vw,72px)}
-.lh-what-themes-h{font-size:16px;font-family:'Lato',sans-serif;font-weight:500;
-  letter-spacing:.6px;text-transform:uppercase;color:var(--brand-slate);
-  margin-bottom:20px}
-.lh-theme-row{display:grid;grid-template-columns:repeat(5,1fr);gap:0}
-.lh-theme-row li{padding:0 clamp(12px,1.6vw,22px);border-left:1px solid var(--border)}
-.lh-theme-row li:first-child{padding-left:0;border-left:0}
-.lh-theme-row strong{display:block;font-size:17px;margin-bottom:5px}
-.lh-theme-row span{display:block;font-size:15px;color:var(--muted)}
-@media (max-width:1000px){
-  .lh-theme-row{grid-template-columns:1fr 1fr;row-gap:24px}
-  .lh-theme-row li{padding:0 0 0 20px;border-left:1px solid var(--border)}
-  .lh-theme-row li:nth-child(odd){padding-left:0;border-left:0}
+/* The hard facts, pulled out of the prose they used to be buried in.
+   Every number here is stated elsewhere on the page - nothing new. */
+.lh-fact-rail{display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  margin-top:clamp(40px,4.5vw,64px);padding-top:26px;
+  border-top:1px solid var(--border)}
+.lh-fact-rail>div{padding:0 clamp(12px,1.8vw,24px);
+  border-left:1px solid var(--border)}
+.lh-fact-rail>div:first-child{padding-left:0;border-left:0}
+.lh-fact-rail dt{font-family:'The Youngest Serif',Georgia,serif;
+  font-size:clamp(30px,3.6vw,42px);line-height:1.05;color:var(--dark);
+  font-variant-numeric:tabular-nums}
+.lh-fact-rail dd{margin:9px 0 0;font-size:15px;color:var(--muted);
+  max-width:20ch;line-height:1.45}
+@media (max-width:760px){
+  .lh-fact-rail{grid-template-columns:1fr 1fr;row-gap:26px}
+  .lh-fact-rail>div{padding:0 0 0 20px}
+  .lh-fact-rail>div:nth-child(odd){padding-left:0;border-left:0}
 }
-@media (max-width:560px){
-  .lh-theme-row{grid-template-columns:1fr;row-gap:20px}
-  .lh-theme-row li{padding:16px 0 0;border-left:0;border-top:1px solid var(--border)}
-  .lh-theme-row li:first-child{padding-top:0;border-top:0}
+@media (max-width:420px){
+  .lh-fact-rail dt{font-size:28px}
+  .lh-fact-rail dd{font-size:14px}
 }
-.lh-what-note{margin-top:clamp(34px,4vw,52px);padding-top:22px;
-  border-top:1px solid var(--border);font-size:16px;color:var(--muted);max-width:76ch}
+/* No rule of its own: the fact rail above already draws the divider, and two
+   stacked rules of different widths read as a mistake. */
+.lh-what-note{margin-top:clamp(26px,3vw,38px);font-size:16px;
+  color:var(--muted);max-width:76ch}
 
 /* ══════════════════ WHY NFP CIRCLES? ══════════════════ */
 .lh-why-section{padding-block:var(--rhythm);background:var(--brand-cream)}
