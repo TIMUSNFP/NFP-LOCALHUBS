@@ -514,13 +514,13 @@
                 <div class="stats-grid">
                     <div class="stat-card sc-total">
                         <div class="sc-icon"><svg class="icon"><use href="#icon-user"></use></svg></div>
-                        <div class="sc-body"><span class="sc-val" id="rStatPeople">0</span><span class="sc-lbl">Distinct People</span></div>
+                        <div class="sc-body"><span class="sc-val" id="rStatPeople">0</span><span class="sc-lbl" id="rLblPeople">Distinct People</span></div>
                         <div class="sc-trend">Across all editions</div>
                     </div>
                     <div class="stat-card sc-approved">
                         <div class="sc-icon"><svg class="icon"><use href="#icon-repeat"></use></svg></div>
-                        <div class="sc-body"><span class="sc-val" id="rStatReturned">0</span><span class="sc-lbl">Came Back</span></div>
-                        <div class="sc-trend">Joined 2+ editions</div>
+                        <div class="sc-body"><span class="sc-val" id="rStatReturned">0</span><span class="sc-lbl" id="rLblReturned">Came Back</span></div>
+                        <div class="sc-trend" id="rTrendReturned">Joined 2+ editions</div>
                     </div>
                     <div class="stat-card sc-circles">
                         <div class="sc-icon"><svg class="icon"><use href="#icon-chart"></use></svg></div>
@@ -538,17 +538,21 @@
                      numbers needs to know what they do not cover. -->
                 <p class="r-caveat">
                     <svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>
-                    <span>These are <strong>registrations</strong>, not attendance - nothing in the system
-                    records who actually turned up. People are matched by email address, so anyone who
-                    registered twice under two different addresses is counted here as two people.
-                    <span id="rMobileHint"></span></span>
+                    <span id="rCaveatText"></span><span id="rMobileHint"></span>
                 </p>
 
                 <div class="filter-bar">
                     <div class="search-box">
                         <span class="search-icon"><svg class="icon"><use href="#icon-search"></use></svg></span>
-                        <input type="text" id="rSearchInput" class="search-input" aria-label="Search returning participants by name or email" placeholder="Search by name or email..." oninput="renderReturning()">
+                        <input type="text" id="rSearchInput" class="search-input" aria-label="Search by name, mobile or email" placeholder="Search by name, mobile or email..." oninput="renderReturning()">
                         <button class="search-clear" id="rSearchClear" onclick="clearReturningSearch()" title="Clear" aria-label="Clear search"><svg class="icon"><use href="#icon-x"></use></svg></button>
+                    </div>
+                    <!-- Which group is being counted. Participants register for a
+                         Circle; leaders host one. They live in different tables and
+                         are never mixed into one row. -->
+                    <div class="filter-chips" role="group" aria-label="Which group">
+                        <button class="chip active" id="rWhoParticipants" onclick="setReturningWho('participants', this)">Participants</button>
+                        <button class="chip" id="rWhoLeaders" onclick="setReturningWho('leaders', this)">Circle Leaders</button>
                     </div>
                     <div class="filter-chips" id="rFilterChips"></div>
                     <div class="action-btn-row">
@@ -561,16 +565,16 @@
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Name</th><th>Email</th><th>Editions Joined</th>
-                                <th>Which Editions</th><th>Registrations</th><th>Cities</th><th>Latest Status</th>
+                                <th>Name</th><th>Mobile</th><th>Email</th><th>Editions Joined</th>
+                                <th>Which Editions</th><th id="rCountHead">Registrations</th><th>Cities</th><th>Latest Status</th>
                             </tr>
                         </thead>
                         <tbody id="rTableBody"></tbody>
                     </table>
                     <div class="table-empty" id="rTableEmpty">
                         <div class="te-icon"><svg class="icon"><use href="#icon-repeat"></use></svg></div>
-                        <h2>Nobody has joined more than one edition yet</h2>
-                        <p>Once the same email address registers for a second edition, that person appears here.</p>
+                        <h2 id="rEmptyTitle">Nobody has joined more than one edition yet</h2>
+                        <p id="rEmptyBody">Once the same email address registers for a second edition, that person appears here.</p>
                     </div>
                 </div>
                 </div>

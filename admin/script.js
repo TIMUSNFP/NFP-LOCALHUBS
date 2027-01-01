@@ -4649,17 +4649,69 @@ window.addEventListener('resize', syncStickyActionWidth);
 let returningRows  = [];   // one row per person who joined 2+ editions
 let returningStats = null;
 let rFilterEditions = 'all';
+let returningWho    = 'participants';   // 'participants' | 'leaders'
+
+// The two groups live in different tables and mean different things, so they
+// are never merged into one list. A leader "returns" by hosting an Approved
+// Circle again; a participant by registering again without cancelling.
+const RETURNING_GROUPS = {
+    participants: {
+        endpoint: '/api/admin/participants',
+        keep:     p => p.status !== 'Cancelled',
+        city:     p => p.hubCity,
+        countHead:'Registrations',
+        peopleLbl:'Distinct People',
+        backLbl:  'Came Back',
+        emptyTitle:'Nobody has joined more than one edition yet',
+        emptyBody: 'Once the same email address registers for a second edition, that person appears here.',
+        title:     'Returning Participants',
+        trend:     'Joined 2+ editions',
+        caveat:    'These are registrations, not attendance - nothing in the system records who actually '
+                 + 'turned up. People are matched by email address, so anyone who registered twice under '
+                 + 'two different addresses is counted here as two people.',
+    },
+    leaders: {
+        endpoint: '/api/admin/hubs',
+        // Only Approved counts. A rejected or still-pending application is not
+        // a Circle anyone hosted.
+        keep:     h => h.status === 'Approved',
+        city:     h => h.city,
+        countHead:'Circles Hosted',
+        peopleLbl:'Distinct Leaders',
+        backLbl:  'Hosted Again',
+        emptyTitle:'Nobody has hosted in more than one edition yet',
+        emptyBody: 'Once the same email address has an Approved Circle in a second edition, that host appears here.',
+        title:     'Returning Circle Leaders',
+        trend:     'Hosted in 2+ editions',
+        caveat:    'These are Approved Circles, not attendance - the system records that a Circle was '
+                 + 'approved, not that it went ahead. Hosts are matched by email address, so anyone who '
+                 + 'applied twice under two different addresses is counted here as two people.',
+    },
+};
 
 // Everyone, every edition. Separate from allParticipants, which is scoped to
 // whichever edition the Registrations tab is viewing.
 async function loadReturning() {
+    const g = RETURNING_GROUPS[returningWho];
     try {
-        const res = await adminFetch(`${API_BASE}/api/admin/participants`);
-        if (!res.ok) { showToast('Failed to load participants.', 'error'); return; }
-        computeReturning(await res.json());
+        const res = await adminFetch(`${API_BASE}${g.endpoint}`);
+        if (!res.ok) { showToast('Failed to load data.', 'error'); return; }
+        computeReturning(await res.json(), g);
     } catch (e) {
         if (e.message !== 'Unauthorized') showToast('Could not reach the server.', 'error');
     }
+}
+
+async function setReturningWho(who, el) {
+    if (returningWho === who) return;
+    returningWho = who;
+    rFilterEditions = 'all';
+    const chips = document.getElementById('rFilterChips');
+    if (chips) { chips.innerHTML = ''; delete chips.dataset.built; }
+    document.querySelectorAll('#rWhoParticipants,#rWhoLeaders').forEach(c => c.classList.remove('active'));
+    if (el) el.classList.add('active');
+    await loadReturning();
+    renderReturning();
 }
 
 // Last 10 digits, so +91 / 0 prefixes and spaces do not split one person in two.
@@ -4668,24 +4720,31 @@ function mobileKey(m) {
     return d.length >= 10 ? d.slice(-10) : '';
 }
 
-function computeReturning(all) {
-    const live = (all || []).filter(p => p.status !== 'Cancelled');
+function computeReturning(all, g) {
+    const live = (all || []).filter(g.keep);
 
     const byEmail = new Map();
     for (const p of live) {
         const key = String(p.email || '').trim().toLowerCase();
         if (!key) continue;
         if (!byEmail.has(key)) {
-            byEmail.set(key, { email: key, name: p.fullName || '', editions: new Set(),
-                               registrations: 0, cities: new Set(), latest: null, latestAt: '' });
+            byEmail.set(key, { email: key, name: p.fullName || '', mobile: p.mobile || '',
+                               editions: new Set(), registrations: 0, cities: new Set(),
+                               latest: null, latestAt: '' });
         }
         const r = byEmail.get(key);
         r.registrations++;
         if (p.edition != null) r.editions.add(p.edition);
-        if (p.hubCity) r.cities.add(p.hubCity);
-        // keep the most recent name and status, not the first one seen
-        const at = p.registeredAt || '';
-        if (at >= r.latestAt) { r.latestAt = at; r.latest = p.status; if (p.fullName) r.name = p.fullName; }
+        const city = g.city(p);
+        if (city) r.cities.add(city);
+        // Keep the MOST RECENT name, mobile and status. Someone who changed
+        // their number between editions should be contacted on the new one.
+        const at = p.registeredAt || p.submittedAt || '';
+        if (at >= r.latestAt) {
+            r.latestAt = at; r.latest = p.status;
+            if (p.fullName) r.name = p.fullName;
+            if (p.mobile)   r.mobile = p.mobile;
+        }
     }
 
     // Does matching on mobile find returners that email missed?
@@ -4728,6 +4787,20 @@ function setReturningText(id, v) {
 }
 
 function renderReturning() {
+    const g = RETURNING_GROUPS[returningWho];
+    // Labels change with the group: a leader hosts Circles, a participant
+    // registers for them. Reusing one word for both would be wrong.
+    setReturningText('rCountHead',  g.countHead);
+    setReturningText('rLblPeople',  g.peopleLbl);
+    setReturningText('rLblReturned',g.backLbl);
+    setReturningText('rEmptyTitle', g.emptyTitle);
+    setReturningText('rEmptyBody',  g.emptyBody);
+    setReturningText('rTrendReturned', g.trend);
+    setReturningText('rCaveatText', g.caveat);
+    // The page heading names the group too, so a screenshot of this tab is not
+    // ambiguous about which list it shows.
+    const h = document.getElementById('adminPageTitle');
+    if (h && !document.getElementById('tabReturning').classList.contains('hidden')) h.textContent = g.title;
     const st = returningStats;
     if (st) {
         setReturningText('rStatPeople',   st.people);
@@ -4759,7 +4832,10 @@ function renderReturning() {
     const rows = returningRows.filter(r => {
         if (rFilterEditions !== 'all' && !r.editionList.includes(Number(rFilterEditions))) return false;
         if (!q) return true;
-        return r.name.toLowerCase().includes(q) || r.email.includes(q);
+        // Mobile is searchable too: pasting a number back in is the quickest
+        // way to check whether someone is on this list.
+        return r.name.toLowerCase().includes(q) || r.email.includes(q)
+            || (r.mobile || '').replace(/\D/g, '').includes(q.replace(/\D/g, '')) && /\d/.test(q);
     });
 
     const body  = document.getElementById('rTableBody');
@@ -4769,6 +4845,7 @@ function renderReturning() {
     body.innerHTML = rows.map(r => `
         <tr>
             <td><span class="name-link">${escHtml(r.name || '(no name)')}</span></td>
+            <td class="r-mobile">${escHtml(r.mobile || '-')}</td>
             <td>${escHtml(r.email)}</td>
             <td><strong>${r.editions.size}</strong></td>
             <td>${r.editionList.map(e => `<span class="r-ed">${e}</span>`).join('')}</td>
@@ -4789,16 +4866,17 @@ function setRFilter(v, el) {
 
 function exportReturningCSV() {
     if (!returningRows.length) { showToast('Nothing to export yet.', 'error'); return; }
-    const head = ['Name', 'Email', 'Editions Joined', 'Which Editions', 'Registrations', 'Cities', 'Latest Status'];
+    const g = RETURNING_GROUPS[returningWho];
+    const head = ['Name', 'Mobile', 'Email', 'Editions Joined', 'Which Editions', g.countHead, 'Cities', 'Latest Status'];
     const esc  = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
     const lines = [head.map(esc).join(',')].concat(returningRows.map(r => [
-        r.name, r.email, r.editions.size, r.editionList.join(' / '),
+        r.name, r.mobile, r.email, r.editions.size, r.editionList.join(' / '),
         r.registrations, r.cityList.join(' / '), r.latest || '',
     ].map(esc).join(',')));
     const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `returning-participants-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `returning-${returningWho}-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
 }
