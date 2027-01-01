@@ -308,7 +308,26 @@ async function checkHubDuplicate(field) {
 }
 
 // ═══════════════════ PAGE NAVIGATION ═══════════════════
-function showSection(id) {
+// The application form has its own URL, so it can be linked in an email or a
+// WhatsApp message and land people straight on it. Still one HTML document:
+// vercel.json rewrites /circle-leaders/apply back to this page, and the router
+// below reads the section out of the address bar.
+//
+// No trailing slash, so /circle-leaders/ stays the base for relative assets.
+const ROUTES = {
+    landing:      '/circle-leaders/',
+    registration: '/circle-leaders/apply',
+};
+const PATH_TO_SECTION = Object.fromEntries(
+    Object.entries(ROUTES).map(([id, path]) => [path, id])
+);
+
+function sectionFromPath(pathname) {
+    const clean = pathname.replace(/\/+$/, '') || '/circle-leaders';
+    return PATH_TO_SECTION[clean] || PATH_TO_SECTION[clean + '/'] || 'landing';
+}
+
+function showSection(id, push = true) {
     if (id === 'registration') fillCityOptions();
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     const target = document.getElementById(id);
@@ -316,9 +335,32 @@ function showSection(id) {
         target.classList.add('active');
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+    if (push && ROUTES[id] && location.pathname !== ROUTES[id]) {
+        history.pushState({ section: id }, '', ROUTES[id]);
+    }
     // Reset nav menu on mobile
     closeMenu();
 }
+
+// ═══════════════════ URL ROUTING ═══════════════════
+window.addEventListener('popstate', () => {
+    showSection(sectionFromPath(location.pathname), false);
+});
+document.addEventListener('DOMContentLoaded', () => {
+    const id = sectionFromPath(location.pathname);
+    if (id !== 'landing') showSection(id, false);
+});
+
+// In-site links switch section without a reload, but stay real links:
+// Ctrl/Cmd-click, middle-click and "open in new tab" are left to the browser.
+document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[data-section]');
+    if (!a) return;
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    showSection(a.dataset.section);
+    closeMenu();
+});
 
 function scrollToSection(sectionId) {
     if (!document.getElementById('landing').classList.contains('active')) {

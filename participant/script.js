@@ -111,12 +111,41 @@ function bindMobileInputs() {
 }
 
 // ═══════════════════ PAGE NAVIGATION ═══════════════════
-function showSection(id) {
+// Each section has its own URL, so a Circle finder can be linked, shared,
+// bookmarked and opened in a new tab, and the browser's Back button works.
+//
+// There is still only one HTML document. vercel.json rewrites these paths back
+// to /participant/index.html, so landing on one directly serves the same file
+// and the router below picks the section from the address bar.
+//
+// No trailing slashes. /participant/find-a-circle keeps /participant/ as the
+// base for every relative asset path; adding a slash would make the browser
+// look for Images/ inside a directory that does not exist.
+const ROUTES = {
+    landing:          '/participant/',
+    participantReg:   '/participant/find-a-circle',
+    participantsList: '/participant/our-participants',
+};
+const PATH_TO_SECTION = Object.fromEntries(
+    Object.entries(ROUTES).map(([id, path]) => [path, id])
+);
+
+function sectionFromPath(pathname) {
+    const clean = pathname.replace(/\/+$/, '') || '/participant';
+    return PATH_TO_SECTION[clean] || PATH_TO_SECTION[clean + '/'] || 'landing';
+}
+
+// push=false when the browser moved us (Back/Forward, or first load) - pushing
+// then would add a duplicate entry and break the Back button.
+function showSection(id, push = true) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     const target = document.getElementById(id);
     if (target) {
         target.classList.add('active');
         window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    if (push && ROUTES[id] && location.pathname !== ROUTES[id]) {
+        history.pushState({ section: id }, '', ROUTES[id]);
     }
     // Reset nav menu on mobile
     closeMenu();
@@ -1493,3 +1522,27 @@ function showThresholdTally() {
           + 'or you can open the first one yourself.';
     box.innerHTML = `<p class="ans-idle">${line}</p>`;
 }
+
+
+// ═══════════════════ URL ROUTING ═══════════════════
+// Show whichever section the address bar asks for, on first load and whenever
+// the browser moves through history.
+window.addEventListener('popstate', () => {
+    showSection(sectionFromPath(location.pathname), false);
+});
+document.addEventListener('DOMContentLoaded', () => {
+    const id = sectionFromPath(location.pathname);
+    if (id !== 'landing') showSection(id, false);
+});
+
+// Intercept in-site links so they switch section without a full reload, while
+// staying real links: right-click, middle-click, Ctrl/Cmd-click and "open in
+// new tab" all keep working because those are left to the browser.
+document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[data-section]');
+    if (!a) return;
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    showSection(a.dataset.section);
+    closeMenu();
+});

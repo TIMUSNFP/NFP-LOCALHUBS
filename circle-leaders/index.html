@@ -30,7 +30,7 @@
 
 <!-- ══════════════════ NAVBAR ══════════════════ -->
 <nav class="navbar" id="navbar">
-    <p class="top-banner"><strong>Next NFP Circles</strong><span class="top-banner-dates js-schedule-list">28 Apr &middot; 28 Jul &middot; 27 Oct 2027</span></p>
+    <p class="top-banner"><strong>Next NFP Circles</strong><span class="top-banner-dates js-schedule-list">28 Apr &middot; 28 Jul &middot; 20 Oct 2027</span></p>
     <div class="nav-container">
         <a class="nav-logo" href="./" rel="home" aria-label="NetworkFP home">
             <img src="Images/opt/networkfp-logo.webp" width="150" height="46" alt="NetworkFP" class="logo-img logo-img-nav">
@@ -41,7 +41,7 @@
             <span class="sr">Menu</span>
         </button>
         <div class="nav-menu" id="navMenu">
-            <button type="button" class="nav-link" onclick="showSection('landing'); closeMenu()">Home</button>
+            <a class="nav-link" href="/circle-leaders/" data-section="landing">Home</a>
             <button type="button" class="nav-link" onclick="scrollToSection('whatAreHubs'); closeMenu()">About Circles</button>
             <button type="button" class="nav-link" onclick="scrollToSection('powerCommunity'); closeMenu()">Community</button>
             <button type="button" class="nav-link" onclick="scrollToSection('becomeLeader'); closeMenu()">Become a Host</button>
@@ -76,8 +76,8 @@
                 <span class="lh-hero-when-k">Three afternoons a year</span>
                 <span class="lh-hero-when-d js-rail-1"><b>28 Apr 2027</b><i>next</i></span>
                 <span class="lh-hero-when-d js-rail-2">28 Jul 2027</span>
-                <span class="lh-hero-when-d js-rail-3">27 Oct 2027</span>
-                <span class="lh-hero-when-k">Last Wednesday of the month, IST</span>
+                <span class="lh-hero-when-d js-rail-3">20 Oct 2027</span>
+                <span class="lh-hero-when-k">Wednesday afternoons, IST</span>
             </p>
             <div class="lh-hero-stats">
                 <div class="lh-stat">
@@ -238,7 +238,7 @@
             <div class="lh-when-divider" aria-hidden="true"></div>
             <div class="lh-when-details">
                 <p class="lh-when-time">Timing: 4 pm to 6 pm IST</p>
-                <p class="lh-when-note">NFP Circle <span class="js-edition-name">third edition</span>. Circles are held on the last Wednesday of April, July and October - three afternoons a year. Next three: <span class="js-schedule-list">28 Apr &middot; 28 Jul &middot; 27 Oct 2027</span>.</p>
+                <p class="lh-when-note">NFP Circle <span class="js-edition-name">third edition</span>. Circles are held on a Wednesday afternoon in April, July and October - three afternoons a year. Next three: <span class="js-schedule-list">28 Apr &middot; 28 Jul &middot; 20 Oct 2027</span>.</p>
             </div>
         </div>
     </div>
@@ -347,7 +347,7 @@
         <div class="lh-next-circle-card">
             <h2 class="lh-next-circle-title" id="nextH">The Next NFP Circle</h2>
             <p class="lh-next-circle-date"><span class="js-next-long">28th April 2027</span></p>
-            <p class="lh-next-circle-sub">Circles run three times a year, on the last Wednesday of April, July and October. If you would rather attend one than host it this time, find the Circle nearest you.</p>
+            <p class="lh-next-circle-sub">Circles run three times a year, on a Wednesday in April, July and October. If you would rather attend one than host it this time, find the Circle nearest you.</p>
             <div class="lh-next-circle-actions">
                 <a class="btn-outline btn-lg" href="../participant/">Find a Circle near me</a>
             </div>
@@ -373,7 +373,7 @@
             </li>
             <li class="lh-means-item">
                 <h3>Three afternoons a year</h3>
-                <p>Meet the members in your region on the last Wednesday of April, July and October. Consistent, dated gatherings that build real relationships over time.</p>
+                <p>Meet the members in your region on a Wednesday in April, July and October. Consistent, dated gatherings that build real relationships over time.</p>
             </li>
             <li class="lh-means-item">
                 <h3>Buddy and mentor support</h3>
@@ -466,7 +466,7 @@
 
         <div class="lh-leader-cta-wrap">
             <p class="lh-leader-cta-copy">Ready to lead? Your community needs you.</p>
-            <button class="btn-primary btn-lg lh-apply-btn" onclick="showSection('registration')">Apply to Host a Circle &rarr;</button>
+            <a class="btn-primary btn-lg lh-apply-btn" href="/circle-leaders/apply" data-section="registration">Apply to Host a Circle &rarr;</a>
             <p class="lh-apply-note">No fee. Two steps, a couple of minutes. NetworkFP reviews applications within two to three business days, and applying does not guarantee selection.</p>
         </div>
     </div>
@@ -532,7 +532,7 @@
 <section id="registration" class="page">
     <div class="page-topbar">
         <div class="container page-topbar-in">
-            <button class="btn-back" onclick="showSection('landing')">&larr; Back to Home</button>
+            <a class="btn-back" href="/circle-leaders/" data-section="landing">&larr; Back to Home</a>
             <span class="mode-chip">Apply to Host a Circle</span>
         </div>
     </div>

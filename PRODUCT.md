@@ -36,8 +36,18 @@ Registering does not guarantee a seat - the host confirms.
 ## Current state (live API, 28 Dec 2026)
 
 - Active edition: 3. Event date 2027-04-28.
-- Schedule: 2027-04-28, 2027-07-28, 2027-10-27. All three are the last Wednesday
-  of their month (verified). Three events a year, not four.
+- Schedule in the database: 2027-04-28, 2027-07-28, 2027-10-27. Three events a
+  year, not four.
+- The October date is being moved to 2027-10-20 (product owner, 1 Jan 2027).
+  The page wording was updated on that date; THE DATABASE WAS NOT. Until the
+  schedule is changed in the admin, /api/settings still returns 2027-10-27,
+  the pages overwrite their own text with it on load, and every email built
+  from the schedule still says 27 Oct. The page text is only a fallback shown
+  before the API answers.
+- 20 Oct 2027 is the THIRD Wednesday of October; 28 Apr and 28 Jul are the last
+  Wednesdays of theirs. The pages used to claim "the last Wednesday of April,
+  July and October" in five places. That claim is now false for October, so it
+  was replaced with "a Wednesday in April, July and October".
 - Both forms open: hub form and participant form.
 - Approved Circles this edition: 1 - and the product owner confirms that single
   record is his own test registration. Effective state: no public Circles yet.

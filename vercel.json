@@ -1,12 +1,58 @@
 {
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api"
+    },
+    {
+      "source": "/participant/find-a-circle",
+      "destination": "/participant/index.html"
+    },
+    {
+      "source": "/participant/our-participants",
+      "destination": "/participant/index.html"
+    },
+    {
+      "source": "/circle-leaders/apply",
+      "destination": "/circle-leaders/index.html"
+    }
   ],
   "redirects": [
-    { "source": "/", "destination": "/participant/", "permanent": false },
-    { "source": "/participant", "destination": "/participant/", "permanent": true },
-    { "source": "/circle-leaders", "destination": "/circle-leaders/", "permanent": true },
-    { "source": "/nationals", "destination": "/nationals/", "permanent": true }
+    {
+      "source": "/",
+      "destination": "/participant/",
+      "permanent": false
+    },
+    {
+      "source": "/participant",
+      "destination": "/participant/",
+      "permanent": true
+    },
+    {
+      "source": "/circle-leaders",
+      "destination": "/circle-leaders/",
+      "permanent": true
+    },
+    {
+      "source": "/nationals",
+      "destination": "/nationals/",
+      "permanent": true
+    },
+    {
+      "source": "/participant/find-a-circle/",
+      "destination": "/participant/find-a-circle",
+      "permanent": true
+    },
+    {
+      "source": "/participant/our-participants/",
+      "destination": "/participant/our-participants",
+      "permanent": true
+    },
+    {
+      "source": "/circle-leaders/apply/",
+      "destination": "/circle-leaders/apply",
+      "permanent": true
+    }
   ],
   "functions": {
     "api/index.js": {
@@ -14,6 +60,9 @@
     }
   },
   "crons": [
-    { "path": "/api/cron/crm-campaigns", "schedule": "*/5 * * * *" }
+    {
+      "path": "/api/cron/crm-campaigns",
+      "schedule": "*/5 * * * *"
+    }
   ]
 }

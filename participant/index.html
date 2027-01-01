@@ -30,7 +30,7 @@
 
 <!-- ══════════════════ NAVBAR ══════════════════ -->
 <nav class="navbar" id="navbar">
-    <p class="top-banner"><strong>Next NFP Circles</strong><span class="top-banner-dates js-schedule-list">28 Apr &middot; 28 Jul &middot; 27 Oct 2027</span></p>
+    <p class="top-banner"><strong>Next NFP Circles</strong><span class="top-banner-dates js-schedule-list">28 Apr &middot; 28 Jul &middot; 20 Oct 2027</span></p>
     <div class="nav-container">
         <a class="nav-logo" href="./" rel="home" aria-label="NetworkFP home">
             <img src="Images/opt/networkfp-logo.webp" width="150" height="46" alt="NetworkFP" class="logo-img logo-img-nav">
@@ -41,13 +41,13 @@
             <span class="sr">Menu</span>
         </button>
         <div class="nav-menu" id="navMenu">
-            <button type="button" class="nav-link" onclick="showSection('landing'); closeMenu()">Home</button>
+            <a class="nav-link" href="/participant/" data-section="landing">Home</a>
             <button type="button" class="nav-link" onclick="scrollToSection('whatAreHubs'); closeMenu()">About Circles</button>
             <button type="button" class="nav-link" onclick="scrollToSection('powerCommunity'); closeMenu()">Community</button>
-            <button type="button" class="nav-link" onclick="showSection('participantsList'); closeMenu()">NFP Circle Participants</button>
+            <a class="nav-link" href="/participant/our-participants" data-section="participantsList">NFP Circle Participants</a>
             <div class="nav-cta" id="navCta">
                 <a class="btn-outline btn-sm" href="../circle-leaders/">Host a Circle</a>
-                <button class="btn-primary btn-sm" id="navCtaBtn" onclick="showSection('participantReg'); closeMenu()">Find a Circle</button>
+                <a class="btn-primary btn-sm" id="navCtaBtn" href="/participant/find-a-circle" data-section="participantReg">Find a Circle</a>
             </div>
         </div>
     </div>
@@ -70,14 +70,14 @@
                 An afternoon with other Personal Finance Professionals in your city, in a room one of them opens for you. No stage, no selling - about a dozen people who do your job, in person.
             </p>
             <div class="lh-hero-actions">
-                <button class="btn-primary btn-lg lh-cta-primary" onclick="showSection('participantReg')">Find a Circle &rarr;</button>
+                <a class="btn-primary btn-lg lh-cta-primary" href="/participant/find-a-circle" data-section="participantReg">Find a Circle &rarr;</a>
             </div>
             <p class="lh-hero-when">
                 <span class="lh-hero-when-k">Three afternoons a year</span>
                 <span class="lh-hero-when-d js-rail-1"><b>28 Apr 2027</b><i>next</i></span>
                 <span class="lh-hero-when-d js-rail-2">28 Jul 2027</span>
-                <span class="lh-hero-when-d js-rail-3">27 Oct 2027</span>
-                <span class="lh-hero-when-k">Last Wednesday of the month, IST</span>
+                <span class="lh-hero-when-d js-rail-3">20 Oct 2027</span>
+                <span class="lh-hero-when-k">Wednesday afternoons, IST</span>
             </p>
             <div class="lh-hero-stats">
                 <div class="lh-stat">
@@ -148,7 +148,7 @@
             </ul>
         </div>
 
-        <p class="lh-what-note">Timing for this edition: 4 pm to 6 pm IST. Circles are held on the last Wednesday of April, July and October - three afternoons a year. Next three: <span class="js-schedule-list">28 Apr &middot; 28 Jul &middot; 27 Oct 2027</span>.</p>
+        <p class="lh-what-note">Timing for this edition: 4 pm to 6 pm IST. Circles are held on a Wednesday afternoon in April, July and October - three afternoons a year. Next three: <span class="js-schedule-list">28 Apr &middot; 28 Jul &middot; 20 Oct 2027</span>.</p>
     </div>
 </section>
 
@@ -191,7 +191,7 @@
                     <dt>Is my seat confirmed when I register?</dt>
                     <dd>Not immediately. Network FP reviews each registration, and your host confirms the seat. You get an email when that happens.</dd>
                     <dt>What if no Circle is open in my city?</dt>
-                    <dd>Search your city on the <button type="button" class="lh-link" onclick="showSection('participantReg')">Find a Circle</button> map. If nothing is open there yet, you can <a class="lh-link" href="../circle-leaders/">open one yourself</a>.</dd>
+                    <dd>Search your city on the <a class="lh-link" href="/participant/find-a-circle" data-section="participantReg">Find a Circle</a> map. If nothing is open there yet, you can <a class="lh-link" href="../circle-leaders/">open one yourself</a>.</dd>
                 </dl>
             </aside>
         </div>
@@ -301,9 +301,9 @@
         <div class="lh-next-circle-card">
             <h2 class="lh-next-circle-title" id="nextH">The Next NFP Circle</h2>
             <p class="lh-next-circle-date"><span class="js-next-long">28th April 2027</span></p>
-            <p class="lh-next-circle-sub">Circles run three times a year, on the last Wednesday of April, July and October. Don't sit this one out. Find a Circle near you, meet fellow Personal Finance Professionals, and take one more step out of isolation.</p>
+            <p class="lh-next-circle-sub">Circles run three times a year, on a Wednesday in April, July and October. Don't sit this one out. Find a Circle near you, meet fellow Personal Finance Professionals, and take one more step out of isolation.</p>
             <div class="lh-next-circle-actions">
-                <button class="btn-primary btn-lg lh-cta-primary" onclick="showSection('participantReg')">Find a Circle &rarr;</button>
+                <a class="btn-primary btn-lg lh-cta-primary" href="/participant/find-a-circle" data-section="participantReg">Find a Circle &rarr;</a>
                 <a class="btn-outline btn-lg" href="../circle-leaders/">Register as Circle Leader</a>
             </div>
         </div>
@@ -329,7 +329,7 @@
                 <a href="#whatAreHubs">What Are NFP Circles?</a>
                 <a href="#whyLocalHubs">Why NFP Circles?</a>
                 <a href="#powerCommunity">Power of Community</a>
-                <button type="button" onclick="showSection('participantReg')">Find a Circle</button>
+                <a href="/participant/find-a-circle" data-section="participantReg">Find a Circle</a>
             </nav>
             <nav class="footer-col" aria-label="NetworkFP programmes">
                 <h2>NetworkFP Programs</h2>
@@ -358,7 +358,7 @@
 <section id="participantReg" class="page">
     <div class="page-topbar">
         <div class="container page-topbar-in">
-            <button class="btn-back" onclick="showSection('landing')">&larr; Back to Home</button>
+            <a class="btn-back" href="/participant/" data-section="landing">&larr; Back to Home</a>
             <span class="mode-chip participant-chip">Find a Circle</span>
         </div>
     </div>
@@ -491,7 +491,7 @@
 <section id="participantsList" class="page">
     <div class="page-topbar">
         <div class="container page-topbar-in">
-            <button class="btn-back" onclick="showSection('landing')">&larr; Back to Home</button>
+            <a class="btn-back" href="/participant/" data-section="landing">&larr; Back to Home</a>
             <span class="mode-chip participant-chip">NFP Circle Participants</span>
         </div>
     </div>
